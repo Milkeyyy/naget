@@ -104,17 +104,6 @@ public class BrowserWindowConfig : WindowConfig
 		DataFolder = string.Empty;
 		CloseTabAfterOpenInDefaultBrowser = true;
 	}
-
-	[JsonConstructor]
-	public BrowserWindowConfig(WindowState state, double width, double height, string startPage, string dataFolder, bool? closeTabAfterOpenInDefaultBrowser)
-	{
-		State = state;
-		Width = width;
-		Height = height;
-		StartPage = startPage;
-		DataFolder = dataFolder ?? string.Empty;
-		CloseTabAfterOpenInDefaultBrowser = closeTabAfterOpenInDefaultBrowser ?? true;
-	}
 }
 
 public class SearchWindowConfig
