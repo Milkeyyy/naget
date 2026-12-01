@@ -18,6 +18,8 @@ public class InAppBrowserViewModel
 
 	public string StartPageUrl { get; set; } = string.Empty;
 
+	public bool CloseTabAfterOpenInDefaultBrowser { get; set; }
+
 	// 閲覧データの保存先変更は WebView2 (Windows) のみ対応
 	public bool IsDataFolderSettingVisible { get; } = OperatingSystem.IsWindows();
 
@@ -44,6 +46,7 @@ public class InAppBrowserViewModel
 			App.Logger.Debug("InAppBrowserView Loaded");
 			// コンフィグから設定を読み込む
 			StartPageUrl = ConfigManager.Config.BrowserWindow.StartPage;
+			CloseTabAfterOpenInDefaultBrowser = ConfigManager.Config.BrowserWindow.CloseTabAfterOpenInDefaultBrowser;
 			loadedDataFolderPath = ConfigManager.Config.BrowserWindow.DataFolder ?? string.Empty;
 			DataFolderPath = loadedDataFolderPath;
 			DataFolderNoteTextIsVisible = false;
@@ -91,6 +94,15 @@ public class InAppBrowserViewModel
 		App.Logger.Debug($"Start Page Url Changed: {value}");
 		// コンフィグのスタートページ設定を更新
 		ConfigManager.Config.BrowserWindow.StartPage = value;
+		return default;
+	}
+
+	[PropertyChanged(nameof(CloseTabAfterOpenInDefaultBrowser))]
+	private ValueTask CloseTabAfterOpenInDefaultBrowserChangedAsync(bool value)
+	{
+		if (!ViewIsLoaded) return default;
+		App.Logger.Debug($"Close Tab After Open In Default Browser Changed: {value}");
+		ConfigManager.Config.BrowserWindow.CloseTabAfterOpenInDefaultBrowser = value;
 		return default;
 	}
 

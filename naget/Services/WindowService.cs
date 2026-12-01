@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using naget.Helpers;
 using naget.Common;
+using naget.Models.Config;
 using naget.ViewModels;
 using System;
 
@@ -30,7 +31,8 @@ public static class WindowService
 			PixelPoint? centerPos = HotKeyHelper.GetCenterScreen(App.MainWindow);
 			if (centerPos is PixelPoint pos)
 			{
-				App.MainWindow.Position = pos;
+				SearchWindowConfig offset = ConfigManager.Config.SearchWindow;
+				App.MainWindow.Position = new PixelPoint(pos.X + offset.OffsetX, pos.Y + offset.OffsetY);
 			}
 		}
 	}

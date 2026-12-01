@@ -1249,5 +1249,59 @@ namespace naget.Assets.Locales {
                 return ResourceManager.GetString("About.Licenses.Open", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Close the tab after opening in the default browser に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_InAppBrowser_CloseTabAfterOpenInDefaultBrowser {
+            get {
+                return ResourceManager.GetString("Settings.InAppBrowser.CloseTabAfterOpenInDefaultBrowser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Whether to close the tab after opening it in the default browser に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_InAppBrowser_CloseTabAfterOpenInDefaultBrowser_Description {
+            get {
+                return ResourceManager.GetString("Settings.InAppBrowser.CloseTabAfterOpenInDefaultBrowser.Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Search window position に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Search_WindowPosition {
+            get {
+                return ResourceManager.GetString("Settings.Search.WindowPosition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Offset from the center of the display (pixels) に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Search_WindowPosition_Description {
+            get {
+                return ResourceManager.GetString("Settings.Search.WindowPosition.Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Horizontal (X) に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Search_WindowPosition_OffsetX {
+            get {
+                return ResourceManager.GetString("Settings.Search.WindowPosition.OffsetX", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vertical (Y) に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Search_WindowPosition_OffsetY {
+            get {
+                return ResourceManager.GetString("Settings.Search.WindowPosition.OffsetY", resourceCulture);
+            }
+        }
     }
 }

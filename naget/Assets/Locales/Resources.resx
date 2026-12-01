@@ -515,4 +515,22 @@ Latest Version: {1}</value>
   <data name="About.Licenses.Open" xml:space="preserve">
     <value>Open Source Licenses</value>
   </data>
+  <data name="Settings.InAppBrowser.CloseTabAfterOpenInDefaultBrowser" xml:space="preserve">
+    <value>Close the tab after opening in the default browser</value>
+  </data>
+  <data name="Settings.InAppBrowser.CloseTabAfterOpenInDefaultBrowser.Description" xml:space="preserve">
+    <value>Whether to close the tab after opening it in the default browser</value>
+  </data>
+  <data name="Settings.Search.WindowPosition" xml:space="preserve">
+    <value>Search window position</value>
+  </data>
+  <data name="Settings.Search.WindowPosition.Description" xml:space="preserve">
+    <value>Offset from the center of the display (pixels)</value>
+  </data>
+  <data name="Settings.Search.WindowPosition.OffsetX" xml:space="preserve">
+    <value>Horizontal (X)</value>
+  </data>
+  <data name="Settings.Search.WindowPosition.OffsetY" xml:space="preserve">
+    <value>Vertical (Y)</value>
+  </data>
 </root>

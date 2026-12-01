@@ -515,4 +515,22 @@
   <data name="About.Licenses.Open" xml:space="preserve">
     <value>オープンソースライセンス</value>
   </data>
+  <data name="Settings.InAppBrowser.CloseTabAfterOpenInDefaultBrowser" xml:space="preserve">
+    <value>既定のブラウザーで開いた後にタブを閉じる</value>
+  </data>
+  <data name="Settings.InAppBrowser.CloseTabAfterOpenInDefaultBrowser.Description" xml:space="preserve">
+    <value>開いているタブを既定のブラウザーで開いた後にタブを閉じるかどうか</value>
+  </data>
+  <data name="Settings.Search.WindowPosition" xml:space="preserve">
+    <value>検索ウィンドウの位置</value>
+  </data>
+  <data name="Settings.Search.WindowPosition.Description" xml:space="preserve">
+    <value>ディスプレイ中央からのオフセット (ピクセル)</value>
+  </data>
+  <data name="Settings.Search.WindowPosition.OffsetX" xml:space="preserve">
+    <value>水平 (X)</value>
+  </data>
+  <data name="Settings.Search.WindowPosition.OffsetY" xml:space="preserve">
+    <value>垂直 (Y)</value>
+  </data>
 </root>

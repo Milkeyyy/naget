@@ -213,6 +213,12 @@ public class BrowserWindowViewModel
 				{
 					UseShellExecute = true
 				});
+
+				if (ConfigManager.Config.BrowserWindow.CloseTabAfterOpenInDefaultBrowser && SelectedTab is BrowserTabViewModel tab)
+				{
+					App.Logger.Debug("Close tab after opening in default browser");
+					CloseTab(tab);
+				}
 			}
 			else
 			{

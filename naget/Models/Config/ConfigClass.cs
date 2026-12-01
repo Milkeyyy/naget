@@ -47,6 +47,7 @@ public class ConfigClass
 	public string Theme { get; set; } // テーマの名前 ("Default", "Dark", "Light")
 	public List<HotKey.HotKeyGroup> HotKeys { get; set; }
 	public BrowserWindowConfig BrowserWindow { get; set; }
+	public SearchWindowConfig SearchWindow { get; set; }
 
 	public ConfigClass()
 	{
@@ -55,15 +56,17 @@ public class ConfigClass
 		Theme = ThemeList[0]; // システム設定
 		HotKeys = [];
 		BrowserWindow = new BrowserWindowConfig();
+		SearchWindow = new SearchWindowConfig();
 	}
 
 	[JsonConstructor]
-	public ConfigClass(string language, string theme, List<HotKey.HotKeyGroup> hotKeys, BrowserWindowConfig browserWindow)
+	public ConfigClass(string language, string theme, List<HotKey.HotKeyGroup> hotKeys, BrowserWindowConfig browserWindow, SearchWindowConfig? searchWindow)
 	{
 		Language = language;
 		Theme = theme;
 		HotKeys = hotKeys;
 		BrowserWindow = browserWindow;
+		SearchWindow = searchWindow ?? new SearchWindowConfig();
 	}
 }
 
@@ -93,21 +96,43 @@ public class BrowserWindowConfig : WindowConfig
 {
 	public string StartPage { get; set; }
 	public string DataFolder { get; set; } // アプリ内ブラウザーの閲覧データ保存先 (空欄の場合はコンフィグフォルダー配下を使用)
+	public bool CloseTabAfterOpenInDefaultBrowser { get; set; }
 
 	public BrowserWindowConfig()
 	{
 		StartPage = "https://www.google.com/";
 		DataFolder = string.Empty;
+		CloseTabAfterOpenInDefaultBrowser = false;
 	}
 
 	[JsonConstructor]
-	public BrowserWindowConfig(WindowState state, double width, double height, string startPage, string dataFolder)
+	public BrowserWindowConfig(WindowState state, double width, double height, string startPage, string dataFolder, bool closeTabAfterOpenInDefaultBrowser)
 	{
 		State = state;
 		Width = width;
 		Height = height;
 		StartPage = startPage;
 		DataFolder = dataFolder ?? string.Empty;
+		CloseTabAfterOpenInDefaultBrowser = closeTabAfterOpenInDefaultBrowser;
+	}
+}
+
+public class SearchWindowConfig
+{
+	public int OffsetX { get; set; }
+	public int OffsetY { get; set; }
+
+	public SearchWindowConfig()
+	{
+		OffsetX = 0;
+		OffsetY = 0;
+	}
+
+	[JsonConstructor]
+	public SearchWindowConfig(int offsetX, int offsetY)
+	{
+		OffsetX = offsetX;
+		OffsetY = offsetY;
 	}
 }
 

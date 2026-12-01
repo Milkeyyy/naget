@@ -2,6 +2,7 @@
 using Epoxy;
 using FluentAvalonia.UI.Controls;
 using naget.Assets.Locales;
+using naget.Models.Config;
 using naget.Models.SearchEngine;
 using naget.Views.Dialog;
 using naget.Views.Settings;
@@ -19,8 +20,13 @@ public class SearchViewModel
 
 	public ReadOnlyCollection<SearchEngineViewModel> SearchEngineList { get; private set; }
 
+	public int SearchWindowOffsetX { get; set; }
+	public int SearchWindowOffsetY { get; set; }
+
 	public Command CreateSearchEngineCommand { get; }
 	public Command ReloadSearchEngineCommand { get; }
+
+	private bool ViewIsLoaded;
 
 	public SearchViewModel()
 	{
@@ -30,7 +36,11 @@ public class SearchViewModel
 		ViewWell.Add(Control.LoadedEvent, () =>
 		{
 			App.Logger.Debug("SearchView Loaded");
+			ViewIsLoaded = false;
+			SearchWindowOffsetX = ConfigManager.Config.SearchWindow.OffsetX;
+			SearchWindowOffsetY = ConfigManager.Config.SearchWindow.OffsetY;
 			LoadSearchEngineList();
+			ViewIsLoaded = true;
 			return default;
 		});
 
@@ -47,6 +57,24 @@ public class SearchViewModel
 			LoadSearchEngineList();
 			return default;
 		});
+	}
+
+	[PropertyChanged(nameof(SearchWindowOffsetX))]
+	private ValueTask SearchWindowOffsetXChanged(int value)
+	{
+		if (!ViewIsLoaded) return default;
+		App.Logger.Debug($"Search Window Offset X Changed: {value}");
+		ConfigManager.Config.SearchWindow.OffsetX = value;
+		return default;
+	}
+
+	[PropertyChanged(nameof(SearchWindowOffsetY))]
+	private ValueTask SearchWindowOffsetYChanged(int value)
+	{
+		if (!ViewIsLoaded) return default;
+		App.Logger.Debug($"Search Window Offset Y Changed: {value}");
+		ConfigManager.Config.SearchWindow.OffsetY = value;
+		return default;
 	}
 
 	public void LoadSearchEngineList()
