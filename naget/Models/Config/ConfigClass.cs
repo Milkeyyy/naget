@@ -102,18 +102,18 @@ public class BrowserWindowConfig : WindowConfig
 	{
 		StartPage = "https://www.google.com/";
 		DataFolder = string.Empty;
-		CloseTabAfterOpenInDefaultBrowser = false;
+		CloseTabAfterOpenInDefaultBrowser = true;
 	}
 
 	[JsonConstructor]
-	public BrowserWindowConfig(WindowState state, double width, double height, string startPage, string dataFolder, bool closeTabAfterOpenInDefaultBrowser)
+	public BrowserWindowConfig(WindowState state, double width, double height, string startPage, string dataFolder, bool? closeTabAfterOpenInDefaultBrowser)
 	{
 		State = state;
 		Width = width;
 		Height = height;
 		StartPage = startPage;
 		DataFolder = dataFolder ?? string.Empty;
-		CloseTabAfterOpenInDefaultBrowser = closeTabAfterOpenInDefaultBrowser;
+		CloseTabAfterOpenInDefaultBrowser = closeTabAfterOpenInDefaultBrowser ?? true;
 	}
 }
 
