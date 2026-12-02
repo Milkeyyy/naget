@@ -459,7 +459,7 @@ Latest Version: {1}</value>
     <value>naget needs access to the macOS Accessibility API to use shortcut keys.</value>
   </data>
   <data name="Accessibility.Status.NotGranted.Description" xml:space="preserve">
-    <value>Allow naget under System Settings > Privacy and Security > Accessibility. Restart naget after granting access.</value>
+    <value>Allow naget under System Settings &gt; Privacy and Security &gt; Accessibility. Restart naget after granting access.</value>
   </data>
   <data name="Accessibility.Status.Granted.Description" xml:space="preserve">
     <value>Restart naget to apply the permission.</value>
@@ -471,7 +471,7 @@ Latest Version: {1}</value>
     <value>If no dialog appears, click "Open System Settings".</value>
   </data>
   <data name="Accessibility.Step.Toggle" xml:space="preserve">
-    <value>Turn on naget under Privacy and Security > Accessibility.</value>
+    <value>Turn on naget under Privacy and Security &gt; Accessibility.</value>
   </data>
   <data name="Accessibility.Step.Restart" xml:space="preserve">
     <value>Restart naget.</value>
@@ -532,5 +532,8 @@ Latest Version: {1}</value>
   </data>
   <data name="Settings.Search.WindowPosition.OffsetY" xml:space="preserve">
     <value>Vertical (Y)</value>
+  </data>
+  <data name="Settings.Search.SearchWindow" xml:space="preserve">
+    <value>Search Window</value>
   </data>
 </root>

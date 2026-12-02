@@ -19,7 +19,7 @@ namespace naget.Assets.Locales {
     // または Visual Studio のようなツールを使用して自動生成されました。
     // メンバーを追加または削除するには、.ResX ファイルを編集して、/str オプションと共に
     // ResGen を実行し直すか、または VS プロジェクトをビルドし直します。
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     public class Resources {
@@ -57,6 +57,33 @@ namespace naget.Assets.Locales {
             }
             set {
                 resourceCulture = value;
+            }
+        }
+        
+        /// <summary>
+        ///   This application uses the following open source software. に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string About_Licenses_Description {
+            get {
+                return ResourceManager.GetString("About.Licenses.Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Open Source Licenses に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string About_Licenses_Open {
+            get {
+                return ResourceManager.GetString("About.Licenses.Open", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Open Source Licenses に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string About_Licenses_Title {
+            get {
+                return ResourceManager.GetString("About.Licenses.Title", resourceCulture);
             }
         }
         
@@ -178,7 +205,7 @@ namespace naget.Assets.Locales {
         }
         
         /// <summary>
-        ///   Allow naget in System Settings &gt; Privacy and Security &gt; Accessibility. The change is detected automatically. に類似しているローカライズされた文字列を検索します。
+        ///   Allow naget under System Settings &gt; Privacy and Security &gt; Accessibility. Restart naget after granting access. に類似しているローカライズされた文字列を検索します。
         /// </summary>
         public static string Accessibility_Status_NotGranted_Description {
             get {
@@ -196,20 +223,20 @@ namespace naget.Assets.Locales {
         }
         
         /// <summary>
-        ///   If no dialog appears, click &quot;Open System Settings&quot;. に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string Accessibility_Step_Settings {
-            get {
-                return ResourceManager.GetString("Accessibility.Step.Settings", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Restart naget. に類似しているローカライズされた文字列を検索します。
         /// </summary>
         public static string Accessibility_Step_Restart {
             get {
                 return ResourceManager.GetString("Accessibility.Step.Restart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   If no dialog appears, click &quot;Open System Settings&quot;. に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Accessibility_Step_Settings {
+            get {
+                return ResourceManager.GetString("Accessibility.Step.Settings", resourceCulture);
             }
         }
         
@@ -241,20 +268,20 @@ namespace naget.Assets.Locales {
         }
         
         /// <summary>
-        ///   On に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string Common_On {
-            get {
-                return ResourceManager.GetString("Common.On", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Off に類似しているローカライズされた文字列を検索します。
         /// </summary>
         public static string Common_Off {
             get {
                 return ResourceManager.GetString("Common.Off", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   On に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Common_On {
+            get {
+                return ResourceManager.GetString("Common.On", resourceCulture);
             }
         }
         
@@ -367,15 +394,6 @@ namespace naget.Assets.Locales {
         }
         
         /// <summary>
-        ///   Start Page に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string Settings_InAppBrowser_StartPage {
-            get {
-                return ResourceManager.GetString("Settings.InAppBrowser.StartPage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Browsing Data Folder に類似しているローカライズされた文字列を検索します。
         /// </summary>
         public static string Settings_InAppBrowser_BrowseDataFolder {
@@ -399,6 +417,33 @@ namespace naget.Assets.Locales {
         public static string Settings_InAppBrowser_BrowseDataFolder_Reset {
             get {
                 return ResourceManager.GetString("Settings.InAppBrowser.BrowseDataFolder.Reset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Close the tab after opening in the default browser に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_InAppBrowser_CloseTabAfterOpenInDefaultBrowser {
+            get {
+                return ResourceManager.GetString("Settings.InAppBrowser.CloseTabAfterOpenInDefaultBrowser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Whether to close the tab after opening it in the default browser に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_InAppBrowser_CloseTabAfterOpenInDefaultBrowser_Description {
+            get {
+                return ResourceManager.GetString("Settings.InAppBrowser.CloseTabAfterOpenInDefaultBrowser.Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Start Page に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_InAppBrowser_StartPage {
+            get {
+                return ResourceManager.GetString("Settings.InAppBrowser.StartPage", resourceCulture);
             }
         }
         
@@ -516,6 +561,51 @@ namespace naget.Assets.Locales {
         public static string Settings_Search_SearchEngine_Dialog_Url {
             get {
                 return ResourceManager.GetString("Settings.Search.SearchEngine.Dialog.Url", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Search Window に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Search_SearchWindow {
+            get {
+                return ResourceManager.GetString("Settings.Search.SearchWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Search window position に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Search_WindowPosition {
+            get {
+                return ResourceManager.GetString("Settings.Search.WindowPosition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Offset from the center of the display (pixels) に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Search_WindowPosition_Description {
+            get {
+                return ResourceManager.GetString("Settings.Search.WindowPosition.Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Horizontal (X) に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Search_WindowPosition_OffsetX {
+            get {
+                return ResourceManager.GetString("Settings.Search.WindowPosition.OffsetX", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vertical (Y) に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Search_WindowPosition_OffsetY {
+            get {
+                return ResourceManager.GetString("Settings.Search.WindowPosition.OffsetY", resourceCulture);
             }
         }
         
@@ -952,7 +1042,7 @@ namespace naget.Assets.Locales {
         }
         
         /// <summary>
-        ///   Installation will begin in 5 seconds... に類似しているローカライズされた文字列を検索します。
+        ///   Starting installation... に類似しているローカライズされた文字列を検索します。
         /// </summary>
         public static string Updater_Dialog_Download_Install_Description {
             get {
@@ -1170,15 +1260,6 @@ namespace naget.Assets.Locales {
         }
         
         /// <summary>
-        ///   Reload に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string WebBrowser_Navigation_Reload {
-            get {
-                return ResourceManager.GetString("WebBrowser.Navigation.Reload", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Open in Default Browser に類似しているローカライズされた文字列を検索します。
         /// </summary>
         public static string WebBrowser_Navigation_OpenInDefaultBrowser {
@@ -1188,11 +1269,11 @@ namespace naget.Assets.Locales {
         }
         
         /// <summary>
-        ///   New Tab に類似しているローカライズされた文字列を検索します。
+        ///   Reload に類似しているローカライズされた文字列を検索します。
         /// </summary>
-        public static string WebBrowser_Tab_New {
+        public static string WebBrowser_Navigation_Reload {
             get {
-                return ResourceManager.GetString("WebBrowser.Tab.New", resourceCulture);
+                return ResourceManager.GetString("WebBrowser.Navigation.Reload", resourceCulture);
             }
         }
         
@@ -1202,6 +1283,15 @@ namespace naget.Assets.Locales {
         public static string WebBrowser_Tab_Close {
             get {
                 return ResourceManager.GetString("WebBrowser.Tab.Close", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   New Tab に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string WebBrowser_Tab_New {
+            get {
+                return ResourceManager.GetString("WebBrowser.Tab.New", resourceCulture);
             }
         }
         
@@ -1220,87 +1310,6 @@ namespace naget.Assets.Locales {
         public static string Window_Settings {
             get {
                 return ResourceManager.GetString("Window.Settings", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Open Source Licenses に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string About_Licenses_Title {
-            get {
-                return ResourceManager.GetString("About.Licenses.Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   This application uses the following open source software. に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string About_Licenses_Description {
-            get {
-                return ResourceManager.GetString("About.Licenses.Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Open Source Licenses に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string About_Licenses_Open {
-            get {
-                return ResourceManager.GetString("About.Licenses.Open", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Close the tab after opening in the default browser に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string Settings_InAppBrowser_CloseTabAfterOpenInDefaultBrowser {
-            get {
-                return ResourceManager.GetString("Settings.InAppBrowser.CloseTabAfterOpenInDefaultBrowser", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Whether to close the tab after opening it in the default browser に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string Settings_InAppBrowser_CloseTabAfterOpenInDefaultBrowser_Description {
-            get {
-                return ResourceManager.GetString("Settings.InAppBrowser.CloseTabAfterOpenInDefaultBrowser.Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Search window position に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string Settings_Search_WindowPosition {
-            get {
-                return ResourceManager.GetString("Settings.Search.WindowPosition", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Offset from the center of the display (pixels) に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string Settings_Search_WindowPosition_Description {
-            get {
-                return ResourceManager.GetString("Settings.Search.WindowPosition.Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Horizontal (X) に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string Settings_Search_WindowPosition_OffsetX {
-            get {
-                return ResourceManager.GetString("Settings.Search.WindowPosition.OffsetX", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Vertical (Y) に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        public static string Settings_Search_WindowPosition_OffsetY {
-            get {
-                return ResourceManager.GetString("Settings.Search.WindowPosition.OffsetY", resourceCulture);
             }
         }
     }

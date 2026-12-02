@@ -18,9 +18,33 @@
 
 	<ScrollViewer Padding="20" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
 		<StackPanel>
+			<!--見出し-->
 			<TextBlock Text="{x:Static lang:Resources.Settings_Tab_Search}" Margin="0 0 0 20" FontSize="20" FontWeight="Bold"/>
 
-			<TextBlock Text="{x:Static lang:Resources.Settings_Search_SearchEngine}" Margin="0 0 0 8" FontSize="16" FontWeight="Bold"/>
+			<!--検索ウィンドウ-->
+			<TextBlock Text="{x:Static lang:Resources.Settings_Search_SearchWindow}" Margin="0 0 0 8" FontSize="16" FontWeight="Bold"/>
+			<ui:SettingsExpander IsExpanded="True">
+				<ui:SettingsExpander.IconSource>
+					<ui:SymbolIconSource Symbol="ClearSelection"/>
+				</ui:SettingsExpander.IconSource>
+				<ui:SettingsExpander.Header>
+					<StackPanel>
+						<TextBlock Text="{x:Static lang:Resources.Settings_Search_WindowPosition}" VerticalAlignment="Center"/>
+						<TextBlock Text="{x:Static lang:Resources.Settings_Search_WindowPosition_Description}" FontSize="12" Opacity="0.7" TextWrapping="Wrap"/>
+					</StackPanel>
+				</ui:SettingsExpander.Header>
+				<ui:SettingsExpander.Footer>
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<TextBlock Text="{x:Static lang:Resources.Settings_Search_WindowPosition_OffsetX}" VerticalAlignment="Center"/>
+						<ui:NumberBox Value="{Binding SearchWindowOffsetX, Mode=TwoWay}" SpinButtonPlacementMode="Compact" SmallChange="10" MinWidth="110"/>
+						<TextBlock Text="{x:Static lang:Resources.Settings_Search_WindowPosition_OffsetY}" VerticalAlignment="Center"/>
+						<ui:NumberBox Value="{Binding SearchWindowOffsetY, Mode=TwoWay}" SpinButtonPlacementMode="Compact" SmallChange="10" MinWidth="110"/>
+					</StackPanel>
+				</ui:SettingsExpander.Footer>
+			</ui:SettingsExpander>
+
+			<!--検索エンジン-->
+			<TextBlock Text="{x:Static lang:Resources.Settings_Search_SearchEngine}" Margin="0 16 0 8" FontSize="16" FontWeight="Bold"/>
 			<ui:SettingsExpander Header="{x:Static lang:Resources.Settings_Search_SearchEngine}">
 				<ui:SettingsExpander.IconSource>
 					<ui:SymbolIconSource Symbol="Find"/>
@@ -82,25 +106,6 @@
 				</ItemsControl.ItemTemplate>
 			</ItemsControl>
 
-			<ui:SettingsExpander IsExpanded="True">
-				<ui:SettingsExpander.IconSource>
-					<ui:SymbolIconSource Symbol="MapPin"/>
-				</ui:SettingsExpander.IconSource>
-				<ui:SettingsExpander.Header>
-					<StackPanel>
-						<TextBlock Text="{x:Static lang:Resources.Settings_Search_WindowPosition}" VerticalAlignment="Center"/>
-						<TextBlock Text="{x:Static lang:Resources.Settings_Search_WindowPosition_Description}" FontSize="12" Opacity="0.7" TextWrapping="Wrap"/>
-					</StackPanel>
-				</ui:SettingsExpander.Header>
-				<ui:SettingsExpander.Footer>
-					<StackPanel Orientation="Horizontal" Spacing="8">
-						<TextBlock Text="{x:Static lang:Resources.Settings_Search_WindowPosition_OffsetX}" VerticalAlignment="Center"/>
-						<ui:NumberBox Value="{Binding SearchWindowOffsetX, Mode=TwoWay}" SpinButtonPlacementMode="Compact" SmallChange="10" MinWidth="110"/>
-						<TextBlock Text="{x:Static lang:Resources.Settings_Search_WindowPosition_OffsetY}" VerticalAlignment="Center"/>
-						<ui:NumberBox Value="{Binding SearchWindowOffsetY, Mode=TwoWay}" SpinButtonPlacementMode="Compact" SmallChange="10" MinWidth="110"/>
-					</StackPanel>
-				</ui:SettingsExpander.Footer>
-			</ui:SettingsExpander>
 		</StackPanel>
 	</ScrollViewer>
 </UserControl>

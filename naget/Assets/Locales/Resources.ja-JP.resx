@@ -533,4 +533,7 @@
   <data name="Settings.Search.WindowPosition.OffsetY" xml:space="preserve">
     <value>垂直 (Y)</value>
   </data>
+  <data name="Settings.Search.SearchWindow" xml:space="preserve">
+    <value>検索ウィンドウ</value>
+  </data>
 </root>
