@@ -67,7 +67,9 @@ class Build : NukeBuild
 		// try { rn = int.Parse(d["release_number"]); }
 		// catch { rn = -1; }
 		// if (rn == -1) st = "+";
-		d["full_version"] = $"{d["version"]}-{d["release_channel"]}{st}{d["release_number"]}";
+		d["full_version"] = d["release_channel"] == "release"
+			? d["version"]
+			: $"{d["version"]}-{d["release_channel"]}{st}{d["release_number"]}";
 
 		// 書き換えたビルド情報を上書き保存する
 		File.WriteAllText(ProjectFolder / "build.json", JsonSerializer.Serialize(d, options: new JsonSerializerOptions() { WriteIndented = true }));

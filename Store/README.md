@@ -2,20 +2,39 @@
 
 ## 提出の流れ
 
-1. `scripts/pack-msix.ps1` を実行する
-   - `naget/build.json` の `version` が `Package.appxmanifest` に反映される
-   - 出力: `naget.Package\AppPackages\naget.Package_<version>_x64_arm64_bundle.msixupload`
-2. Partner Center → naget → 新しい申請 → パッケージ で `.msixupload` をアップロード
-3. 登録情報に下記のテキストと `Images/`、`Screenshots/` の画像を設定する
-4. プロパティを設定する
+1. `main` にマージすると `Build Release` が走り、draft release に `.msixupload` が添付される
+   - ローカルで作る場合は `scripts/pack-msix.ps1` を実行する (`naget/build.json` の `version` が `Package.appxmanifest` に反映される)
+2. GitHub Release を公開する
+3. `STORE_SUBMISSION_ENABLED=true` なら、`Create Store Submission Draft` が Partner Center の申請ドラフトを作成する
+   - `PendingCommit` の下書き。commit はしない
+   - 初回提出は API の前提条件を満たさないため手動で行う (下記)
+4. Partner Center → naget → 申請ドラフト → パッケージ を確認する
+   - 自動ドラフトが無い場合は `.msixupload` を手動でアップロードする
+5. 登録情報に下記のテキストと `Images/`、`Screenshots/` の画像を設定する
+6. プロパティを設定する
    - カテゴリ: 生産性
    - プライバシー ポリシー URL: `PRIVACY_POLICY.md` を公開した URL
    - システム要件: Windows 10 version 2004 (10.0.19041) 以降 / x64・arm64
-5. 年齢区分のアンケートに回答する (追加のコンテンツはありません)
-6. 認定の注記に下記を貼り付ける
-7. 提出する
+7. 年齢区分のアンケートに回答する (追加のコンテンツはありません)
+8. 認定の注記に下記を貼り付ける
+9. 提出する
 
 バージョンを上げるときは `naget/build.json` の `version` を変更してから 1 を実行する。Store は同じバージョン番号のパッケージを再提出できない。
+
+## Store submission API の設定
+
+`Create Store Submission Draft` は Microsoft Store submission API を使う。初回の申請が公開済みであることが前提。
+
+1. Partner Center → Account settings → User management → Microsoft Entra applications でアプリを追加し、**Manager** ロールを付与する
+2. Tenant ID / Client ID を控え、**Add new key** で client secret を発行する (一度しか表示されない)
+3. App management → App identity から **Store ID** を控える
+4. GitHub の Secrets / variables に登録する
+   - Secrets: `STORE_TENANT_ID`, `STORE_CLIENT_ID`, `STORE_CLIENT_SECRET`
+   - Variables: `STORE_APPLICATION_ID`, `STORE_SUBMISSION_ENABLED`
+5. 初回の申請を Partner Center から手動で提出して公開する
+6. `STORE_SUBMISSION_ENABLED` を `true` にする
+
+申請ドラフトが既にある場合は 409 になる。Partner Center で下書きを削除してから再実行する。リリースノートは自動ドラフトでは前回公開分がコピーされるため、Partner Center で更新する。
 
 ## 登録情報 (日本語)
 
