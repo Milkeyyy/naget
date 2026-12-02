@@ -536,4 +536,13 @@ Latest Version: {1}</value>
   <data name="Settings.Search.SearchWindow" xml:space="preserve">
     <value>Search Window</value>
   </data>
+  <data name="Support.Donation.Title" xml:space="preserve">
+    <value>Support naget</value>
+  </data>
+  <data name="Support.Donation.Description" xml:space="preserve">
+    <value>You can support development on GitHub Sponsors.</value>
+  </data>
+  <data name="Support.Donation.Button" xml:space="preserve">
+    <value>Sponsor on GitHub</value>
+  </data>
 </root>

@@ -1,6 +1,7 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Platform;
 using Epoxy;
+using naget.Helpers;
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -21,6 +22,8 @@ public class AboutWindowViewModel
 	public static string NETCLRVersion => Environment.Version.ToString();
 	public string AvaloniaVersion { get; set; } = "Unknown";
 	public string WebViewVersion { get; set; } = "Unknown";
+
+	public static bool IsDonationVisible => !PackageHelper.IsPackaged();
 
 	public Command OpenLicensesCommand { get; }
 

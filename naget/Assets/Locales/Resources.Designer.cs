@@ -1312,5 +1312,32 @@ namespace naget.Assets.Locales {
                 return ResourceManager.GetString("Window.Settings", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Support naget に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Support_Donation_Title {
+            get {
+                return ResourceManager.GetString("Support.Donation.Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   You can support development on GitHub Sponsors. に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Support_Donation_Description {
+            get {
+                return ResourceManager.GetString("Support.Donation.Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sponsor on GitHub に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Support_Donation_Button {
+            get {
+                return ResourceManager.GetString("Support.Donation.Button", resourceCulture);
+            }
+        }
     }
 }

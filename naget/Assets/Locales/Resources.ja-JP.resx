@@ -536,4 +536,13 @@
   <data name="Settings.Search.SearchWindow" xml:space="preserve">
     <value>検索ウィンドウ</value>
   </data>
+  <data name="Support.Donation.Title" xml:space="preserve">
+    <value>naget を支援</value>
+  </data>
+  <data name="Support.Donation.Description" xml:space="preserve">
+    <value>GitHub Sponsors で開発を応援できます。</value>
+  </data>
+  <data name="Support.Donation.Button" xml:space="preserve">
+    <value>GitHub Sponsors で支援</value>
+  </data>
 </root>

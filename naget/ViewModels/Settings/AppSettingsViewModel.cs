@@ -39,6 +39,8 @@ public class AppSettingsViewModel
 	public Command CheckUpdateCommand { get; }
 	#endregion
 
+	public static bool IsDonationVisible => !PackageHelper.IsPackaged();
+
 	public Command AboutClickCommand { get; }
 
 	public AppSettingsViewModel()

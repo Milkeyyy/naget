@@ -133,6 +133,22 @@
 				</ui:SettingsExpander.Footer>
 			</ui:SettingsExpander>
 
+			<!--寄付の案内-->
+			<ui:SettingsExpander IsExpanded="True" IsVisible="{x:Static vm:AppSettingsViewModel.IsDonationVisible}">
+				<ui:SettingsExpander.IconSource>
+					<ui:SymbolIconSource Symbol="Favorite"/>
+				</ui:SettingsExpander.IconSource>
+				<ui:SettingsExpander.Header>
+					<StackPanel>
+						<TextBlock Text="{x:Static lang:Resources.Support_Donation_Title}" VerticalAlignment="Center"/>
+						<TextBlock Text="{x:Static lang:Resources.Support_Donation_Description}" FontSize="12" Opacity="0.7" TextWrapping="Wrap"/>
+					</StackPanel>
+				</ui:SettingsExpander.Header>
+				<ui:SettingsExpander.Footer>
+					<HyperlinkButton Content="{x:Static lang:Resources.Support_Donation_Button}" NavigateUri="https://github.com/sponsors/Milkeyyy"/>
+				</ui:SettingsExpander.Footer>
+			</ui:SettingsExpander>
+
 			<!--このアプリについて-->
 			<ui:SettingsExpander IsExpanded="True" IsClickEnabled="True" Command="{Binding AboutClickCommand}">
 				<ui:SettingsExpander.IconSource>

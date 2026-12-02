@@ -111,5 +111,12 @@
 			HorizontalAlignment="Center"
 			Margin="0 6 0 0"
 		/>
+		<HyperlinkButton
+			Content="{x:Static lang:Resources.Support_Donation_Button}"
+			NavigateUri="https://github.com/sponsors/Milkeyyy"
+			IsVisible="{x:Static vm:AboutWindowViewModel.IsDonationVisible}"
+			HorizontalAlignment="Center"
+			Margin="0 6 0 0"
+		/>
 	</StackPanel>
 </Window>
