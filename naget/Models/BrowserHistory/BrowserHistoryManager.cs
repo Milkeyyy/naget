@@ -10,7 +10,7 @@ public static class BrowserHistoryManager
 {
 	private const int MaxEntries = 1000;
 
-	private static readonly string FilePath = Path.Join(App.ConfigFolder, "History.json");
+	private static readonly string FilePath = Path.Join(App.GetBrowserDataFolder(), "History.json");
 
 	private static List<BrowserHistoryEntry> _entries = [];
 
@@ -64,6 +64,7 @@ public static class BrowserHistoryManager
 
 	private static void Save()
 	{
+		Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
 		string data = JsonSerializer.Serialize(_entries);
 		string tempPath = FilePath + ".tmp";
 		File.WriteAllText(tempPath, data);
