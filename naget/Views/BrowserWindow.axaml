@@ -20,6 +20,12 @@ mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 		Title="{Binding WindowTitleText}"
 >
 
+	<Window.Styles>
+		<Style Selector="ui|FATabView /template/ ContentPresenter#TabContentPresenter">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+	</Window.Styles>
+
 	<NativeMenu.Menu>
 		<NativeMenu>
 			<NativeMenuItem Header="{x:Static lang:Resources.WebBrowser_NativeMenu_Edit}">
