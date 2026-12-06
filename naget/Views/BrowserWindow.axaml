@@ -53,7 +53,7 @@ mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 		<Grid RowDefinitions="Auto,*">
 
 			<ui:FATabView Grid.Row="0" Margin="10 10 10 0"
-				TabItems="{Binding Tabs}"
+				TabItemsSource="{Binding Tabs}"
 				SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
 				AddTabButtonCommand="{Binding NewTabCommand}"
 				TabCloseRequested="TabView_TabCloseRequested"

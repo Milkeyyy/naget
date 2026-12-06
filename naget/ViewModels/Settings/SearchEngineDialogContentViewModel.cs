@@ -1,7 +1,12 @@
-﻿namespace naget.ViewModels.Settings;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-public class SearchEngineDialogContentViewModel
+namespace naget.ViewModels.Settings;
+
+public partial class SearchEngineDialogContentViewModel : ObservableObject
 {
-	public string Name { get; set; } = string.Empty;
-	public string Url { get; set; } = string.Empty;
+	[ObservableProperty]
+	private string name = string.Empty;
+
+	[ObservableProperty]
+	private string url = string.Empty;
 }

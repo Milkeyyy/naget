@@ -1,4 +1,5 @@
 ﻿using Avalonia.Controls;
+using CommunityToolkit.Mvvm.ComponentModel;
 using FluentAvalonia.UI.Controls;
 using naget.Assets.Locales;
 using naget.Views.Settings;
@@ -72,8 +73,11 @@ public static class SuperDialog
 	}
 }
 
-public class InputDialogViewModel
+public partial class InputDialogViewModel : ObservableObject
 {
-	public string InputTitle { get; set; } = string.Empty;
-	public string InputValue { get; set; } = string.Empty;
+	[ObservableProperty]
+	private string inputTitle = string.Empty;
+
+	[ObservableProperty]
+	private string inputValue = string.Empty;
 }
