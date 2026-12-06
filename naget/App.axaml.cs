@@ -116,7 +116,7 @@ public class App : Application
 		{
 			using var reader = new StreamReader(verStream);
 			info = reader.ReadToEnd();
-			var infoDict = JsonSerializer.Deserialize<Dictionary<string, string>>(info);
+			Dictionary<string, string>? infoDict = JsonSerializer.Deserialize(info, AppJsonSerializerContext.Default.DictionaryStringString);
 			if (infoDict != null)
 			{
 				_version = infoDict.GetValueOrDefault("version", asm.GetName().Version?.ToString() ?? "0.0.0");
@@ -133,7 +133,7 @@ public class App : Application
 		{
 			using var reader = new StreamReader(libsStream);
 			libs = reader.ReadToEnd();
-			Libraries = JsonSerializer.Deserialize<List<LibraryInfo>>(libs) ?? [];
+			Libraries = JsonSerializer.Deserialize(libs, AppJsonSerializerContext.Default.ListLibraryInfo) ?? [];
 		}
 
 		// ロガー

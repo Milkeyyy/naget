@@ -2,15 +2,15 @@
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-			 xmlns:epoxy="https://github.com/kekyo/Epoxy"
 			 xmlns:ui="using:FluentAvalonia.UI.Controls"
 			 xmlns:cv="clr-namespace:naget.Converter;assembly=naget"
 			 xmlns:vm="using:naget.ViewModels.Settings"
+			 xmlns:sys="using:System"
+			 xmlns:models="using:naget.Models.Config"
 			 xmlns:lang="clr-namespace:naget.Assets.Locales;assembly=naget"
 			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 			 x:Class="naget.Views.Settings.AppSettingsView"
 			 x:DataType="vm:AppSettingsViewModel"
-			 epoxy:Fountain.Well="{Binding ViewWell}"
 >
 
 	<Design.DataContext>
@@ -27,8 +27,8 @@
 			<TextBlock Text="{x:Static lang:Resources.Settings_Tab_AppSettings}" Margin="0 0 0 20" FontSize="20" FontWeight="Bold"/>
 
 			<!--設定の適用にはアプリの再起動が必要ですよ表示-->
-			<ui:InfoBar Title="{x:Static lang:Resources.Settings_System_Language_RequiredRestart}" Severity="Warning" IsOpen="{Binding LanguageNoteTextIsVisible}" IsClosable="False" Margin="0 0 0 10">
-				<ui:InfoBar.ActionButton>
+			<ui:FAInfoBar Title="{x:Static lang:Resources.Settings_System_Language_RequiredRestart}" Severity="Warning" IsOpen="{Binding LanguageNoteTextIsVisible}" IsClosable="False" Margin="0 0 0 10">
+				<ui:FAInfoBar.ActionButton>
 					<!--アプリケーション再起動ボタン-->
 					<Button Classes="accent" HorizontalAlignment="Right" Margin="0 0 0 0" Command="{Binding RestartAppCommand}">
 						<Button.Content>
@@ -37,89 +37,89 @@
 							</StackPanel>
 						</Button.Content>
 					</Button>
-				</ui:InfoBar.ActionButton>
-			</ui:InfoBar>
+				</ui:FAInfoBar.ActionButton>
+			</ui:FAInfoBar>
 
 			<!--スタートアップ設定の変更に失敗した場合のエラー表示-->
-			<ui:InfoBar Title="{x:Static lang:Resources.Settings_Startup_Error}" Severity="Error" IsOpen="{Binding StartupErrorIsVisible}" IsClosable="False" Margin="0 0 0 10"/>
+			<ui:FAInfoBar Title="{x:Static lang:Resources.Settings_Startup_Error}" Severity="Error" IsOpen="{Binding StartupErrorIsVisible}" IsClosable="False" Margin="0 0 0 10"/>
 
 			<!--テーマ-->
-			<ui:SettingsExpander IsExpanded="True" Header="{x:Static lang:Resources.Settings_Design_Theme}" Foreground="{DynamicResource ThemeForegroundBrush}">
-				<ui:SettingsExpander.IconSource>
-					<ui:SymbolIconSource Symbol="ColorFill"/>
-				</ui:SettingsExpander.IconSource>
-				<ui:SettingsExpander.Footer>
+			<ui:FASettingsExpander IsExpanded="True" Header="{x:Static lang:Resources.Settings_Design_Theme}" Foreground="{DynamicResource ThemeForegroundBrush}">
+				<ui:FASettingsExpander.IconSource>
+					<ui:FASymbolIconSource Symbol="ColorFill"/>
+				</ui:FASettingsExpander.IconSource>
+				<ui:FASettingsExpander.Footer>
 					<StackPanel Orientation="Horizontal">
 						<!--テーマ選択リスト-->
 						<ComboBox MinWidth="200" ItemsSource="{Binding ThemeList}" SelectedItem="{Binding SelectedTheme}">
 							<ComboBox.ItemTemplate>
-								<DataTemplate>
+								<DataTemplate x:DataType="sys:String">
 									<!--コンバーターでテーマ名をローカライズしたものを選択肢のテキストとして表示する-->
 									<TextBlock Text="{Binding, Converter={StaticResource themeNameConverter}}"/>
 								</DataTemplate>
 							</ComboBox.ItemTemplate>
 						</ComboBox>
 					</StackPanel>
-				</ui:SettingsExpander.Footer>
-			</ui:SettingsExpander>
+				</ui:FASettingsExpander.Footer>
+			</ui:FASettingsExpander>
 
 			<!--言語-->
-			<ui:SettingsExpander IsExpanded="True">
-				<ui:SettingsExpander.IconSource>
-					<ui:SymbolIconSource Symbol="Earth"/>
-				</ui:SettingsExpander.IconSource>
+			<ui:FASettingsExpander IsExpanded="True">
+				<ui:FASettingsExpander.IconSource>
+					<ui:FASymbolIconSource Symbol="Earth"/>
+				</ui:FASettingsExpander.IconSource>
 				<!--ヘッダー&注意書きテキスト-->
-				<ui:SettingsExpander.Header>
+				<ui:FASettingsExpander.Header>
 					<StackPanel>
 						<!--ヘッダーテキスト-->
 						<TextBlock Text="{x:Static lang:Resources.Settings_System_Language}" VerticalAlignment="Center"/>
 					</StackPanel>
-				</ui:SettingsExpander.Header>
+				</ui:FASettingsExpander.Header>
 
-				<ui:SettingsExpander.Footer>
+				<ui:FASettingsExpander.Footer>
 					<StackPanel Orientation="Horizontal">
 						<!--言語選択リスト-->
 						<ComboBox MinWidth="200" ItemsSource="{Binding LanguageList}" SelectedItem="{Binding SelectedLanguage}">
 							<ComboBox.ItemTemplate>
-								<DataTemplate>
+								<DataTemplate x:DataType="models:Language">
 									<TextBlock Text="{Binding DisplayName}"/>
 								</DataTemplate>
 							</ComboBox.ItemTemplate>
 						</ComboBox>
 					</StackPanel>
-				</ui:SettingsExpander.Footer>
-			</ui:SettingsExpander>
+				</ui:FASettingsExpander.Footer>
+			</ui:FASettingsExpander>
 
 			<!--スタートアップ-->
-			<ui:SettingsExpander IsExpanded="True">
-				<ui:SettingsExpander.IconSource>
-					<ui:SymbolIconSource Symbol="Play"/>
-				</ui:SettingsExpander.IconSource>
-				<ui:SettingsExpander.Header>
+			<ui:FASettingsExpander IsExpanded="True">
+				<ui:FASettingsExpander.IconSource>
+					<ui:FASymbolIconSource Symbol="Play"/>
+				</ui:FASettingsExpander.IconSource>
+				<ui:FASettingsExpander.Header>
 					<StackPanel>
 						<TextBlock Text="{x:Static lang:Resources.Settings_Startup}" VerticalAlignment="Center"/>
 						<TextBlock Text="{x:Static lang:Resources.Settings_Startup_Description}" FontSize="12" Opacity="0.7" TextWrapping="Wrap"/>
 					</StackPanel>
-				</ui:SettingsExpander.Header>
-				<ui:SettingsExpander.Footer>
+				</ui:FASettingsExpander.Header>
+				<ui:FASettingsExpander.Footer>
 					<ToggleSwitch IsChecked="{Binding StartupEnabled, Mode=TwoWay}" IsEnabled="{Binding !StartupBusy}" OnContent="{x:Static lang:Resources.Common_On}" OffContent="{x:Static lang:Resources.Common_Off}"/>
-				</ui:SettingsExpander.Footer>
-			</ui:SettingsExpander>
+				</ui:FASettingsExpander.Footer>
+			</ui:FASettingsExpander>
 
 			<!--アップデート-->
-			<ui:SettingsExpander IsExpanded="True">
-				<ui:SettingsExpander.IconSource>
-					<ui:SymbolIconSource Symbol="Sync"/>
-				</ui:SettingsExpander.IconSource>
+			<ui:FASettingsExpander IsExpanded="True">
+				<ui:FASettingsExpander.IconSource>
+					<ui:FASymbolIconSource Symbol="Sync"/>
+				</ui:FASettingsExpander.IconSource>
 				<!--ヘッダー&注意書きテキスト-->
-				<ui:SettingsExpander.Header>
+				<ui:FASettingsExpander.Header>
 					<StackPanel>
 						<!--ヘッダーテキスト-->
 						<TextBlock Text="{x:Static lang:Resources.Settings_Update_Check}" VerticalAlignment="Center"/>
 					</StackPanel>
-				</ui:SettingsExpander.Header>
+				</ui:FASettingsExpander.Header>
 
-				<ui:SettingsExpander.Footer>
+				<ui:FASettingsExpander.Footer>
 					<StackPanel Orientation="Horizontal">
 						<!--アップデートチェックボタン-->
 						<Button Margin="10 0 0 0" Command="{Binding CheckUpdateCommand}">
@@ -130,41 +130,41 @@
 							</Button.Content>
 						</Button>
 					</StackPanel>
-				</ui:SettingsExpander.Footer>
-			</ui:SettingsExpander>
+				</ui:FASettingsExpander.Footer>
+			</ui:FASettingsExpander>
 
 			<!--寄付の案内-->
-			<ui:SettingsExpander IsExpanded="True" IsVisible="{x:Static vm:AppSettingsViewModel.IsDonationVisible}">
-				<ui:SettingsExpander.IconSource>
-					<ui:SymbolIconSource Symbol="Favorite"/>
-				</ui:SettingsExpander.IconSource>
-				<ui:SettingsExpander.Header>
+			<ui:FASettingsExpander IsExpanded="True" IsVisible="{x:Static vm:AppSettingsViewModel.IsDonationVisible}">
+				<ui:FASettingsExpander.IconSource>
+					<ui:FASymbolIconSource Symbol="Favorite"/>
+				</ui:FASettingsExpander.IconSource>
+				<ui:FASettingsExpander.Header>
 					<StackPanel>
 						<TextBlock Text="{x:Static lang:Resources.Support_Donation_Title}" VerticalAlignment="Center"/>
 						<TextBlock Text="{x:Static lang:Resources.Support_Donation_Description}" FontSize="12" Opacity="0.7" TextWrapping="Wrap"/>
 					</StackPanel>
-				</ui:SettingsExpander.Header>
-				<ui:SettingsExpander.Footer>
+				</ui:FASettingsExpander.Header>
+				<ui:FASettingsExpander.Footer>
 					<HyperlinkButton Content="{x:Static lang:Resources.Support_Donation_Button}" NavigateUri="https://github.com/sponsors/Milkeyyy"/>
-				</ui:SettingsExpander.Footer>
-			</ui:SettingsExpander>
+				</ui:FASettingsExpander.Footer>
+			</ui:FASettingsExpander>
 
 			<!--このアプリについて-->
-			<ui:SettingsExpander IsExpanded="True" IsClickEnabled="True" Command="{Binding AboutClickCommand}">
-				<ui:SettingsExpander.IconSource>
-					<ui:SymbolIconSource Symbol="Help"/> <!--なんで Info アイコンがないの？？？？？-->
-				</ui:SettingsExpander.IconSource>
-				<ui:SettingsExpander.ActionIconSource>
-					<ui:SymbolIconSource Symbol="Open"/>
-				</ui:SettingsExpander.ActionIconSource>
+			<ui:FASettingsExpander IsExpanded="True" IsClickEnabled="True" Command="{Binding AboutClickCommand}">
+				<ui:FASettingsExpander.IconSource>
+					<ui:FASymbolIconSource Symbol="Help"/> <!--なんで Info アイコンがないの？？？？？-->
+				</ui:FASettingsExpander.IconSource>
+				<ui:FASettingsExpander.ActionIconSource>
+					<ui:FASymbolIconSource Symbol="Open"/>
+				</ui:FASettingsExpander.ActionIconSource>
 				<!--ヘッダー&注意書きテキスト-->
-				<ui:SettingsExpander.Header>
+				<ui:FASettingsExpander.Header>
 					<StackPanel>
 						<!--ヘッダーテキスト-->
 						<TextBlock Text="{x:Static lang:Resources.Settings_About}" VerticalAlignment="Center"/>
 					</StackPanel>
-				</ui:SettingsExpander.Header>
-			</ui:SettingsExpander>
+				</ui:FASettingsExpander.Header>
+			</ui:FASettingsExpander>
 		</StackPanel>
 	</ScrollViewer>
 </UserControl>

@@ -8,6 +8,8 @@ public partial class InAppBrowserView : UserControl
 	{
 		InitializeComponent();
 
-		DataContext = new ViewModels.Settings.InAppBrowserViewModel();
+		ViewModels.Settings.InAppBrowserViewModel vm = new();
+		DataContext = vm;
+		Loaded += (_, _) => vm.OnLoaded();
 	}
 }

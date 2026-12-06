@@ -1,43 +1,38 @@
-﻿using Avalonia.Controls;
-using Avalonia.Threading;
-using Epoxy;
+﻿using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using naget.Assets.Locales;
 using naget.Helpers;
 using System;
+using System.Windows.Input;
 
 namespace naget.ViewModels;
 
-[ViewModel]
-public class AccessibilityPermissionWindowViewModel
+public partial class AccessibilityPermissionWindowViewModel : ObservableObject
 {
 	private readonly DispatcherTimer permissionCheckTimer;
 	private bool liveCheckEnabled;
 	private bool hookErrorDetected;
 
-	public Well<Window> WindowWell { get; } = Well.Factory.Create<Window>();
-
 	public static string WindowTitle => Resources.Accessibility_Window_Title + " - " + App.ProductName;
 
-	public bool IsPermissionGranted { get; private set; }
-	public bool IsHookError { get; private set; }
-	public string StatusText { get; private set; } = string.Empty;
+	[ObservableProperty]
+	private bool isPermissionGranted;
 
-	public Command RequestPermissionCommand { get; }
-	public Command OpenSystemSettingsCommand { get; }
-	public Command RestartCommand { get; }
-	public Command LaterCommand { get; }
-	public Command ResetPermissionCommand { get; }
+	[ObservableProperty]
+	private bool isHookError;
+
+	[ObservableProperty]
+	private string statusText = string.Empty;
+
+	public ICommand RequestPermissionCommand { get; }
+	public ICommand OpenSystemSettingsCommand { get; }
+	public ICommand RestartCommand { get; }
+	public ICommand LaterCommand { get; }
+	public ICommand ResetPermissionCommand { get; }
 
 	public AccessibilityPermissionWindowViewModel()
 	{
-		// ウィンドウがロードされた時の処理
-		WindowWell.Add(Window.LoadedEvent, () =>
-		{
-			App.Logger.Debug("AccessibilityPermissionWindow Loaded");
-			RefreshPermissionState();
-			return default;
-		});
-
 		// 権限が許可されたかどうかを定期的に確認する (ライブ確認が有効な間のみ)
 		permissionCheckTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
 		permissionCheckTimer.Tick += (_, _) =>
@@ -49,48 +44,48 @@ public class AccessibilityPermissionWindowViewModel
 		if (OperatingSystem.IsMacOS()) permissionCheckTimer.Start();
 
 		// アクセシビリティ API へのアクセス許可を要求するコマンド
-		RequestPermissionCommand = Command.Factory.Create(() =>
+		RequestPermissionCommand = new RelayCommand(() =>
 		{
 			App.Logger.Debug("Request Accessibility API access");
 			HotKeyHelper.RequestAccessibilityApiAccess();
 
 			// 直後にタップ生成の確認をするとプロンプトと競合するため、更新はタイマーに任せる
 			liveCheckEnabled = true;
-
-			return default;
 		});
 
 		// システム設定のアクセシビリティ画面を開くコマンド
-		OpenSystemSettingsCommand = Command.Factory.Create(() =>
+		OpenSystemSettingsCommand = new RelayCommand(() =>
 		{
 			App.Logger.Debug("Open Accessibility System Settings");
 			HotKeyHelper.OpenAccessibilitySystemSettings();
-			return default;
 		});
 
 		// アプリケーション再起動コマンド
-		RestartCommand = Command.Factory.Create(() =>
+		RestartCommand = new RelayCommand(() =>
 		{
 			App.Logger.Debug("Execute Restart App Command");
 			App.RestartApplication();
-			return default;
 		});
 
 		// 後で(ウィンドウを隠す)コマンド
-		LaterCommand = Command.Factory.Create(() =>
+		LaterCommand = new RelayCommand(() =>
 		{
 			App.AccessibilityPermissionWindow?.Hide();
-			return default;
 		});
 
 		// 一覧に登録されない場合に TCC の登録をリセットして再起動するコマンド
-		ResetPermissionCommand = Command.Factory.Create(() =>
+		ResetPermissionCommand = new RelayCommand(() =>
 		{
 			App.Logger.Debug("Execute ResetPermissionCommand");
 			HotKeyHelper.ResetAccessibilityPermission();
 			App.RestartApplication();
-			return default;
 		});
+	}
+
+	public void OnLoaded()
+	{
+		App.Logger.Debug("AccessibilityPermissionWindow Loaded");
+		RefreshPermissionState();
 	}
 
 	public void EnableLiveCheck()

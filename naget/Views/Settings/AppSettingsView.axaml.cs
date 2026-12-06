@@ -9,6 +9,8 @@ public partial class AppSettingsView : UserControl
 	{
 		InitializeComponent();
 
-		DataContext = new AppSettingsViewModel();
+		AppSettingsViewModel vm = new();
+		DataContext = vm;
+		Loaded += async (_, _) => await vm.OnLoadedAsync();
 	}
 }

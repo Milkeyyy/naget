@@ -52,7 +52,7 @@ public static class BrowserHistoryManager
 
 		try
 		{
-			_entries = JsonSerializer.Deserialize<List<BrowserHistoryEntry>>(File.ReadAllText(FilePath)) ?? [];
+			_entries = JsonSerializer.Deserialize(File.ReadAllText(FilePath), AppJsonSerializerContext.Default.ListBrowserHistoryEntry) ?? [];
 			App.Logger.Debug($"Browser History Loaded: {_entries.Count} entries");
 		}
 		catch (Exception ex)
@@ -65,7 +65,7 @@ public static class BrowserHistoryManager
 	private static void Save()
 	{
 		Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-		string data = JsonSerializer.Serialize(_entries);
+		string data = JsonSerializer.Serialize(_entries, AppJsonSerializerContext.Default.ListBrowserHistoryEntry);
 		string tempPath = FilePath + ".tmp";
 		File.WriteAllText(tempPath, data);
 		File.Move(tempPath, FilePath, true);

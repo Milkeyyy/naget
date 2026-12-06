@@ -22,8 +22,6 @@ public static class ConfigManager
 	/// </summary>
 	public static HotKey.HotKeyManager HotKeyManager { get; } = new();
 
-	private static readonly JsonSerializerOptions jsOptions = new();
-
 	/// <summary>
 	/// コンフィグを新規作成する
 	/// </summary>
@@ -54,7 +52,7 @@ public static class ConfigManager
 		}
 
 		// ファイルへ保存 (アトミック書き込み)
-		string data = JsonSerializer.Serialize(_configBase, jsOptions);
+		string data = JsonSerializer.Serialize(_configBase, AppJsonSerializerContext.Default.ConfigBaseClass);
 		string tempPath = FilePath + ".tmp";
 		File.WriteAllText(tempPath, data);
 		File.Move(tempPath, FilePath, true);
@@ -71,7 +69,7 @@ public static class ConfigManager
 			App.Logger.Debug("Loading config from file");
 
 			// ファイルから読み込んだデータをデシリアライズ (デシリアライズに失敗した場合は新規作成)
-			_configBase = JsonSerializer.Deserialize<ConfigBaseClass>(File.ReadAllText(FilePath)) ?? new ConfigBaseClass();
+			_configBase = JsonSerializer.Deserialize(File.ReadAllText(FilePath), AppJsonSerializerContext.Default.ConfigBaseClass) ?? new ConfigBaseClass();
 
 			if (_configBase.Config == null)
 			{

@@ -5,11 +5,11 @@ namespace naget.Views;
 
 public class InputDialog
 {
-	private readonly ContentDialog dialog;
+	private readonly FAContentDialog dialog;
 
 	public InputDialog()
 	{
-		dialog = new ContentDialog()
+		dialog = new FAContentDialog()
 		{
 			Title = "",
 			PrimaryButtonText = "OK",
@@ -18,7 +18,7 @@ public class InputDialog
 		};
 	}
 
-	public async Task<ContentDialogResult> ShowAsync(string title, string primaryButtonText, string secondaryButtonText, string closeButtonText)
+	public async Task<FAContentDialogResult> ShowAsync(string title, string primaryButtonText, string secondaryButtonText, string closeButtonText)
 	{
 		dialog.Title = title;
 		dialog.PrimaryButtonText = primaryButtonText;

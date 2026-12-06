@@ -195,47 +195,14 @@ class Build : NukeBuild
 				.SetFileVersion(buildInfo["version"])
 				.SetAssemblyVersion(buildInfo["version"])
 				.SetOutput(output)
-				.DisableSelfContained()
-				.EnablePublishTrimmed()
 				.EnableNoRestore()
 			);
+
+			foreach (AbsolutePath symbols in output.GlobDirectories("*.dSYM"))
+			{
+				symbols.DeleteDirectory();
+			}
 		});
-
-	Target BundleApp => _ => _
-		.DependsOn(Restore)
-		.Executes(() =>
-		{
-			var buildInfo = LoadAndSaveBuildInfo();
-
-			AbsolutePath directory = ProjectFolder;
-			AbsolutePath output = RootDirectory / "_Pack" / Runtime / "Build";
-
-			DotNetTasks.DotNetMSBuild(s => s
-				.SetProcessWorkingDirectory(directory)
-				.SetTargets("BundleApp")
-				.SetConfiguration(Configuration)
-				.SetVersion(buildInfo["full_version"])
-				.SetInformationalVersion(buildInfo["full_version"])
-				.SetFileVersion(buildInfo["version"])
-				.SetAssemblyVersion(buildInfo["version"])
-				.SetPlatform(Platform)
-				.SetProperty("PublishDir", output)
-				.SetProperty("CFBundleVersion", buildInfo["full_version"])
-				.SetProperty("CFBundleShortVersionString", buildInfo["version"])
-				.SetProperty("CFBundleIconFile", RootDirectory / "Logo" / "naget.icns")
-				.SetProperty("RuntimeIdentifier", Runtime)
-				.SetProperty("UseAppHost", true)
-				.SetProperty("SelfContained", false)
-				.EnablePublishTrimmed());
-		});
-
-	Target BuildPkg => _ => _
-		.DependsOn(BundleApp)
-		.Executes(() =>
-		{
-
-		});
-
 
 }
 

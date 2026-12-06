@@ -50,7 +50,7 @@ public static class SearchEngineManager
 	/// </summary>
 	public static void Save()
 	{
-		string data = JsonSerializer.Serialize(_engineList);
+		string data = JsonSerializer.Serialize(_engineList, AppJsonSerializerContext.Default.SearchEngineList);
 		string tempPath = FilePath + ".tmp";
 		File.WriteAllText(tempPath, data);
 		File.Move(tempPath, FilePath, true);
@@ -65,7 +65,7 @@ public static class SearchEngineManager
 		if (File.Exists(FilePath))
 		{
 			// デシリアライズ
-			SearchEngineList data = JsonSerializer.Deserialize<SearchEngineList>(File.ReadAllText(FilePath)) ?? new SearchEngineList();
+			SearchEngineList data = JsonSerializer.Deserialize(File.ReadAllText(FilePath), AppJsonSerializerContext.Default.SearchEngineList) ?? new SearchEngineList();
 
 			if (data != null && data.List != null && data.List.Count > 0)
 			{

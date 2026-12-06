@@ -1,51 +1,50 @@
-﻿using Avalonia.Controls;
-using Avalonia.Platform;
-using Epoxy;
+﻿using Avalonia.Platform;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using naget.Helpers;
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Windows.Input;
 
 namespace naget.ViewModels;
 
-[ViewModel]
-public class AboutWindowViewModel
+public partial class AboutWindowViewModel : ObservableObject
 {
-	public Well<Window> WindowWell { get; } = Well.Factory.Create<Window>();
-
 	public static string WindowTitle => App.ProductName;
-	
+
 	public static string TitleText => App.ProductName;
 	public static string VersionText => "Version " + App.ProductFullVersion;
 
 	public static string OSVersion => $"{RuntimeInformation.OSDescription} ({RuntimeInformation.RuntimeIdentifier})";
 	public static string NETCLRVersion => Environment.Version.ToString();
-	public string AvaloniaVersion { get; set; } = "Unknown";
-	public string WebViewVersion { get; set; } = "Unknown";
+
+	[ObservableProperty]
+	private string avaloniaVersion = "Unknown";
+
+	[ObservableProperty]
+	private string webViewVersion = "Unknown";
 
 	public static bool IsDonationVisible => !PackageHelper.IsPackaged();
 
-	public Command OpenLicensesCommand { get; }
+	public ICommand OpenLicensesCommand { get; }
 
 	public AboutWindowViewModel()
 	{
-		OpenLicensesCommand = Command.Factory.Create(() =>
+		OpenLicensesCommand = new RelayCommand(() =>
 		{
 			App.LicenseWindow!.ShowDialog(App.AboutWindow!);
-			return default;
 		});
+	}
 
-		// ウィンドウがロードされた時の処理
-		WindowWell.Add(Window.LoadedEvent, () =>
-		{
-			App.Logger.Debug("AboutWindow Loaded");
-			AvaloniaVersion = App.GetLibraryInfo("Avalonia")?.PackageVersion ?? "Unknown";
+	public void OnLoaded()
+	{
+		App.Logger.Debug("AboutWindow Loaded");
+		AvaloniaVersion = App.GetLibraryInfo("Avalonia")?.PackageVersion ?? "Unknown";
 
-			string packageVersion = App.GetLibraryInfo("Avalonia.Controls.WebView")?.PackageVersion ?? "Unknown";
-			string? engineVersion = GetWebViewEngineVersion();
-			WebViewVersion = engineVersion is null ? packageVersion : $"{packageVersion} ({engineVersion})";
-			return default;
-		});
+		string packageVersion = App.GetLibraryInfo("Avalonia.Controls.WebView")?.PackageVersion ?? "Unknown";
+		string? engineVersion = GetWebViewEngineVersion();
+		WebViewVersion = engineVersion is null ? packageVersion : $"{packageVersion} ({engineVersion})";
 	}
 
 	private static string? GetWebViewEngineVersion()

@@ -1,8 +1,5 @@
-﻿using Epoxy;
+﻿namespace naget.ViewModels.Settings;
 
-namespace naget.ViewModels.Settings;
-
-[ViewModel]
 public class SearchEngineDialogContentViewModel
 {
 	public string Name { get; set; } = string.Empty;

@@ -1,10 +1,10 @@
-﻿using Epoxy;
+﻿using CommunityToolkit.Mvvm.Input;
 using naget.Assets.Locales;
 using System.Text;
+using System.Windows.Input;
 
 namespace naget.ViewModels;
 
-[ViewModel]
 public class UpdateCompleteWindowViewModel
 {
 	public static string WindowTitle => Resources.Updater_Dialog_Complete_Title + " - " + App.ProductName;
@@ -12,14 +12,13 @@ public class UpdateCompleteWindowViewModel
 	private static CompositeFormat descriptionResource = CompositeFormat.Parse(Resources.Updater_Dialog_Complete_Description);
 	public static string DescriptionText => string.Format(null, descriptionResource, App.ProductFullVersion);
 
-	public Command CloseCommand { get; }
+	public ICommand CloseCommand { get; }
 
 	public UpdateCompleteWindowViewModel()
 	{
-		CloseCommand = Command.Factory.Create(() =>
+		CloseCommand = new RelayCommand(() =>
 		{
 			App.UpdateCompleteWindow!.Hide();
-			return default;
 		});
 	}
 }

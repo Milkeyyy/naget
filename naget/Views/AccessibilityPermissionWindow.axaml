@@ -32,9 +32,9 @@
 		</Grid>
 
 		<!--権限の状態-->
-		<ui:InfoBar Severity="Warning" IsOpen="{Binding !IsPermissionGranted}" IsClosable="False"
+		<ui:FAInfoBar Severity="Warning" IsOpen="{Binding !IsPermissionGranted}" IsClosable="False"
 					Title="{Binding StatusText}" Message="{x:Static lang:Resources.Accessibility_Status_NotGranted_Description}"/>
-		<ui:InfoBar Severity="Success" IsOpen="{Binding IsPermissionGranted}" IsClosable="False"
+		<ui:FAInfoBar Severity="Success" IsOpen="{Binding IsPermissionGranted}" IsClosable="False"
 					Title="{Binding StatusText}" Message="{x:Static lang:Resources.Accessibility_Status_Granted_Description}"/>
 
 		<!--ホットキーを開始できなかった場合-->

@@ -1,6 +1,5 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
-using Epoxy;
 using naget.Assets.Locales;
 using naget.Helpers;
 using naget.Models.BrowserHistory;
@@ -8,6 +7,7 @@ using naget.Models.Config;
 using System;
 using System.ComponentModel;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace naget.ViewModels;
@@ -224,7 +224,11 @@ public class BrowserTabViewModel : INotifyPropertyChanged
 
 		try
 		{
-			await Task.WhenAny(navigationCompleted.Task, Task.Delay(TimeSpan.FromSeconds(2)));
+			using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(2));
+			await navigationCompleted.Task.WaitAsync(timeout.Token);
+		}
+		catch (TimeoutException)
+		{
 		}
 		finally
 		{
@@ -267,7 +271,7 @@ public class BrowserTabViewModel : INotifyPropertyChanged
 			// WebView2 の InvokeScript は JSON エンコードされた結果を返すためデコードする (macOS は生の文字列)
 			try
 			{
-				script = JsonSerializer.Deserialize<string>(script ?? string.Empty);
+				script = JsonSerializer.Deserialize(script ?? string.Empty, AppJsonSerializerContext.Default.String);
 			}
 			catch (JsonException)
 			{

@@ -1,6 +1,7 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Platform;
 using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
@@ -11,6 +12,8 @@ internal static class WebView2Interop
 {
 	public static void DisableStatusBar(NativeWebView webView)
 	{
+		// shortcut: built-in COM interop is unavailable under NativeAOT, so the status bar stays visible there
+		if (!RuntimeFeature.IsDynamicCodeSupported) return;
 		if (webView.TryGetPlatformHandle() is not IWindowsWebView2PlatformHandle handle) return;
 		if (handle.CoreWebView2 == IntPtr.Zero) return;
 

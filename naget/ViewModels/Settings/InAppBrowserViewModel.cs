@@ -1,37 +1,36 @@
-﻿using Avalonia.Controls;
-using Avalonia.Platform.Storage;
-using Epoxy;
+﻿using Avalonia.Platform.Storage;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using naget.Assets.Locales;
 using naget.Models.Config;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace naget.ViewModels.Settings;
 
-[ViewModel]
-public class InAppBrowserViewModel
+public partial class InAppBrowserViewModel : ObservableObject
 {
-	public Well<UserControl> ViewWell { get; } = Well.Factory.Create<UserControl>();
+	[ObservableProperty]
+	private string startPageUrl = string.Empty;
 
-	public string StartPageUrl { get; set; } = string.Empty;
-
-	public bool CloseTabAfterOpenInDefaultBrowser { get; set; }
+	[ObservableProperty]
+	private bool closeTabAfterOpenInDefaultBrowser;
 
 	// 閲覧データの保存先変更は WebView2 (Windows) のみ対応
 	public bool IsDataFolderSettingVisible { get; } = OperatingSystem.IsWindows();
 
-	public string DataFolderPath { get; set; } = string.Empty;
+	[ObservableProperty]
+	private string dataFolderPath = string.Empty;
 
-	public bool DataFolderNoteTextIsVisible { get; set; }
+	[ObservableProperty]
+	private bool dataFolderNoteTextIsVisible;
 
-	public Command BrowseDataFolderCommand { get; }
+	public ICommand BrowseDataFolderCommand { get; }
 
-	public Command ResetDataFolderCommand { get; }
+	public ICommand ResetDataFolderCommand { get; }
 
-	public Command RestartAppCommand { get; }
+	public ICommand RestartAppCommand { get; }
 
 	private bool ViewIsLoaded;
 
@@ -40,22 +39,8 @@ public class InAppBrowserViewModel
 
 	public InAppBrowserViewModel()
 	{
-		// ビューがロードされた時の処理
-		ViewWell.Add(Control.LoadedEvent, () =>
-		{
-			App.Logger.Debug("InAppBrowserView Loaded");
-			// コンフィグから設定を読み込む
-			StartPageUrl = ConfigManager.Config.BrowserWindow.StartPage;
-			CloseTabAfterOpenInDefaultBrowser = ConfigManager.Config.BrowserWindow.CloseTabAfterOpenInDefaultBrowser;
-			loadedDataFolderPath = ConfigManager.Config.BrowserWindow.DataFolder ?? string.Empty;
-			DataFolderPath = loadedDataFolderPath;
-			DataFolderNoteTextIsVisible = false;
-			ViewIsLoaded = true;
-			return default;
-		});
-
 		// 閲覧データの保存先フォルダーを選択するコマンド
-		BrowseDataFolderCommand = Command.Factory.Create(async () =>
+		BrowseDataFolderCommand = new AsyncRelayCommand(async () =>
 		{
 			App.Logger.Debug("Execute Browse Data Folder Command");
 			IReadOnlyList<IStorageFolder> folders = await App.SettingsWindow!.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
@@ -71,50 +56,54 @@ public class InAppBrowserViewModel
 		});
 
 		// 閲覧データの保存先を既定に戻すコマンド
-		ResetDataFolderCommand = Command.Factory.Create(() =>
+		ResetDataFolderCommand = new RelayCommand(() =>
 		{
 			App.Logger.Debug("Execute Reset Data Folder Command");
 			DataFolderPath = string.Empty;
-			return default;
 		});
 
 		// アプリケーション再起動コマンド
-		RestartAppCommand = Command.Factory.Create(() =>
+		RestartAppCommand = new RelayCommand(() =>
 		{
 			App.Logger.Debug("Execute Restart App Command");
 			App.RestartApplication();
-			return default;
 		});
 	}
 
-	[PropertyChanged(nameof(StartPageUrl))]
-	private ValueTask StartPageUrlChangedAsync(string value)
+	public void OnLoaded()
 	{
-		if (!ViewIsLoaded) return default; // ビューがロードされていない場合は処理をスキップ
+		App.Logger.Debug("InAppBrowserView Loaded");
+		// コンフィグから設定を読み込む
+		StartPageUrl = ConfigManager.Config.BrowserWindow.StartPage;
+		CloseTabAfterOpenInDefaultBrowser = ConfigManager.Config.BrowserWindow.CloseTabAfterOpenInDefaultBrowser;
+		loadedDataFolderPath = ConfigManager.Config.BrowserWindow.DataFolder ?? string.Empty;
+		DataFolderPath = loadedDataFolderPath;
+		DataFolderNoteTextIsVisible = false;
+		ViewIsLoaded = true;
+	}
+
+	partial void OnStartPageUrlChanged(string value)
+	{
+		if (!ViewIsLoaded) return; // ビューがロードされていない場合は処理をスキップ
 		App.Logger.Debug($"Start Page Url Changed: {value}");
 		// コンフィグのスタートページ設定を更新
 		ConfigManager.Config.BrowserWindow.StartPage = value;
-		return default;
 	}
 
-	[PropertyChanged(nameof(CloseTabAfterOpenInDefaultBrowser))]
-	private ValueTask CloseTabAfterOpenInDefaultBrowserChangedAsync(bool value)
+	partial void OnCloseTabAfterOpenInDefaultBrowserChanged(bool value)
 	{
-		if (!ViewIsLoaded) return default;
+		if (!ViewIsLoaded) return;
 		App.Logger.Debug($"Close Tab After Open In Default Browser Changed: {value}");
 		ConfigManager.Config.BrowserWindow.CloseTabAfterOpenInDefaultBrowser = value;
-		return default;
 	}
 
-	[PropertyChanged(nameof(DataFolderPath))]
-	private ValueTask DataFolderPathChanged(string value)
+	partial void OnDataFolderPathChanged(string value)
 	{
-		if (!ViewIsLoaded) return default; // ビューがロードされていない場合は処理をスキップ
+		if (!ViewIsLoaded) return; // ビューがロードされていない場合は処理をスキップ
 		App.Logger.Debug($"Data Folder Path Changed: {value}");
 		// コンフィグの閲覧データ保存先を更新
 		ConfigManager.Config.BrowserWindow.DataFolder = value;
 		// 適用には再起動が必要なため、ロード時の値から変更された場合は注意書きを表示する
 		DataFolderNoteTextIsVisible = value != loadedDataFolderPath;
-		return default;
 	}
 }
