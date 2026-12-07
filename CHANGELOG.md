@@ -1,6 +1,14 @@
 # naget - Changelog
 
 
+## 未リリース
+
+### 変更
+
+- .NET 11 / Avalonia 12 / Native AOT へ移行
+- Windows の WebView2 ステータスバー無効化を削除
+
+
 ## v1.0.0 (2026/12/05)
 
 ### 新機能

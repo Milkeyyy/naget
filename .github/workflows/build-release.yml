@@ -213,7 +213,11 @@ jobs:
 
     - name: Build MSIX Package
       shell: pwsh
-      run: ./scripts/pack-msix.ps1
+      env:
+        STORE_USE_JIT: ${{ vars.STORE_USE_JIT }}
+      run: |
+        $useJit = $env:STORE_USE_JIT -eq 'true'
+        ./scripts/pack-msix.ps1 -UseJit:$useJit
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v6

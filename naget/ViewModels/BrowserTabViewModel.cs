@@ -1,13 +1,11 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using naget.Assets.Locales;
-using naget.Helpers;
 using naget.Models.BrowserHistory;
 using naget.Models.Config;
 using System;
 using System.ComponentModel;
 using System.Text.Json;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace naget.ViewModels;
@@ -161,11 +159,6 @@ public class BrowserTabViewModel : INotifyPropertyChanged
 
 		WebView.AdapterCreated += (sender, e) =>
 		{
-			if (OperatingSystem.IsWindows())
-			{
-				WebView2Interop.DisableStatusBar(WebView);
-			}
-
 			if (OperatingSystem.IsWindows() && WebView.UserAgent is string userAgent)
 			{
 				WebView.UserAgent = userAgent + " " + App.ProductName + "/" + App.ProductVersion;
@@ -224,8 +217,7 @@ public class BrowserTabViewModel : INotifyPropertyChanged
 
 		try
 		{
-			using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(2));
-			await navigationCompleted.Task.WaitAsync(timeout.Token);
+			await navigationCompleted.Task.WaitAsync(TimeSpan.FromSeconds(2));
 		}
 		catch (TimeoutException)
 		{

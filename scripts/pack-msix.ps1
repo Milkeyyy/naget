@@ -1,5 +1,6 @@
 ﻿param(
-	[string]$Configuration = "Release"
+	[string]$Configuration = "Release",
+	[switch]$UseJit
 )
 
 $ErrorActionPreference = "Stop"
@@ -53,14 +54,22 @@ try {
 	& $msbuild $solutionPath /t:Restore /p:Configuration=$Configuration /p:Platform=x64 /nologo
 	if ($LASTEXITCODE -ne 0) { throw "Restore に失敗しました ($LASTEXITCODE)" }
 
+	$buildArgs = @(
+		$wapprojPath
+		"/p:Configuration=$Configuration"
+		"/p:Platform=x64"
+		"/p:UapAppxPackageBuildMode=StoreUpload"
+		"/p:AppxBundle=Always"
+		"/p:AppxBundlePlatforms=x64|arm64"
+		"/nologo"
+	)
+	if ($UseJit) {
+		$buildArgs += "/p:StoreBuild=true"
+		$buildArgs += "/p:SelfContained=true"
+	}
+
 	Write-Host "Building $appxVersion..." -ForegroundColor Cyan
-	& $msbuild $wapprojPath `
-		/p:Configuration=$Configuration `
-		/p:Platform=x64 `
-		/p:UapAppxPackageBuildMode=StoreUpload `
-		/p:AppxBundle=Always `
-		/p:AppxBundlePlatforms="x64|arm64" `
-		/nologo
+	& $msbuild @buildArgs
 	if ($LASTEXITCODE -ne 0) { throw "パッケージのビルドに失敗しました ($LASTEXITCODE)" }
 }
 finally {

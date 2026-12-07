@@ -13,7 +13,7 @@
 - ライセンス一覧の対象は `naget/naget.csproj`。`scripts/custom.json` で特定パッケージの除外・差し替えができる
 - ビルド出力は `_Pack/{runtime}/Build/`
 - リリース作業 (vpk パッキングと GitHub Releases アップロード) は `Build_win-x64_nightly.bat` / `Build_win-arm64_nightly.bat` / `Build_osx-arm64_nightly.sh` を使用。CI は `.github/workflows/build-nightly.yml` (nightly) と `.github/workflows/build-release.yml` (release)
-- Microsoft Store 用パッケージは `scripts/pack-msix.ps1` で作成する (`dotnet` CLI 不可、Visual Studio の MSBuild が必要)。`Build Release` の `Build Store Package` ジョブが `windows-latest` で同じスクリプトを実行し、`.msixupload` を draft release に添付する。WAP と Native AOT の組み合わせが失敗する場合は、MSBuild に `/p:StoreBuild=true` を渡すと Store 版だけ self-contained JIT にフォールバックする
+- Microsoft Store 用パッケージは `scripts/pack-msix.ps1` で作成する (`dotnet` CLI 不可、Visual Studio の MSBuild が必要)。`Build Release` の `Build Store Package` ジョブが `windows-latest` で同じスクリプトを実行し、`.msixupload` を draft release に添付する。Store 版は既定で Native AOT。WAP と Native AOT の組み合わせで問題が出る場合は `./scripts/pack-msix.ps1 -UseJit` で Store 版だけ self-contained JIT にフォールバックする。CI ではリポジトリ変数 `STORE_USE_JIT=true` で同じ切り替えができる
 - リリースは `main` ブランチで管理する。`dev` から `main` へ PR を作成してマージすると、GitHub Actions の `Build Release` が `v{version}` の draft release を自動作成する。公開は手動で行う
 - `dev -> main` の PR では `Build Check` (`dotnet build`) のみ実行される
 - リリース前に `naget/build.json` の `version` と `CHANGELOG.md` を更新する。Store 提出も同じ `version` を使う
@@ -63,7 +63,7 @@
 | パス | 役割 |
 |------|------|
 | `naget/Views/` | AXAML UI定義 (`Views/Settings/`、`Views/Dialog/` 含む) |
-| `naget/ViewModels/` | `[ViewModel]` 付きVMクラス |
+| `naget/ViewModels/` | `ObservableObject` / `[ObservableProperty]` を使うVMクラス |
 | `naget/Models/` | 設定 (`Config/`、`Config/HotKey/`)、検索エンジン、`LibraryInfo` |
 | `naget/Helpers/` | ホットキー(SharpHook)、ロガー、Velopack更新、スタートアップ登録 |
 | `naget/Services/` | WindowService (ウィンドウ表示制御) |

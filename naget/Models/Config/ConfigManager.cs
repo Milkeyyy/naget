@@ -101,6 +101,6 @@ public static class ConfigManager
 	{
 		App.Logger.Debug("Setting language to: " + code);
 		// 言語コードを設定する
-		Assets.Locales.Resources.Culture = new CultureInfo(Config.Language);
+		Assets.Locales.Resources.Culture = new CultureInfo(code);
 	}
 }

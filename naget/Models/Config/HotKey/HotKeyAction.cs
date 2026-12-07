@@ -165,7 +165,7 @@ public class HotKeyAction
 		ActionType = a.ActionType;
 		Name = a.Name;
 		Icon = a.Icon;
-		Property = a.Property;
+		Property = new Dictionary<string, string>(a.Property);
 	}
 
 	/// <summary>
