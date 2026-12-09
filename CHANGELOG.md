@@ -5,7 +5,8 @@
 
 ### 変更
 
-- .NET 11 / Avalonia 12 / Native AOT へ移行
+- .NET 11 / Avalonia 12 / self-contained JIT へ移行
+- 未使用の Noto Sans JP フォントを削除し、アプリサイズを削減
 - Windows の WebView2 ステータスバー無効化を削除
 
 

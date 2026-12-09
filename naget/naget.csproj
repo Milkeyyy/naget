@@ -7,12 +7,10 @@
 		<RuntimeIdentifiers>win-x64;win-arm64;osx-arm64</RuntimeIdentifiers>
 		<Nullable>enable</Nullable>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
-		<PublishAot Condition="'$(StoreBuild)' != 'true'">true</PublishAot>
-		<SelfContained Condition="'$(StoreBuild)' == 'true'">true</SelfContained>
-		<IsAotCompatible>true</IsAotCompatible>
 		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 		<IncludeAvaloniaGenerators>true</IncludeAvaloniaGenerators>
 		<NeutralLanguage>en</NeutralLanguage>
+		<SatelliteResourceLanguages>en-US;ja-JP</SatelliteResourceLanguages>
 		<ApplicationIcon>Assets\Icon.ico</ApplicationIcon>
 		<Version>1.0.0-nightly.0</Version>
 		<AssemblyVersion>1.0.0</AssemblyVersion>
@@ -45,8 +43,6 @@
 
 	<ItemGroup>
 		<AvaloniaResource Include="Assets\**" />
-		<TrimmerRootAssembly Include="naget" />
-		<TrimmerRootAssembly Include="FluentAvalonia" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -124,7 +120,4 @@
 		</EmbeddedResource>
 	</ItemGroup>
 
-	<ItemGroup>
-		<Folder Include="Assets\Fonts\" />
-	</ItemGroup>
 </Project>

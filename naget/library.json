@@ -45,24 +45,6 @@
     "LicenseUrl": "https://licenses.nuget.org/MIT"
   },
   {
-    "PackageId": "Microsoft.DotNet.ILCompiler",
-    "PackageVersion": "11.0.0",
-    "PackageProjectUrl": "https://dot.net/",
-    "Copyright": "© Microsoft Corporation. All rights reserved.",
-    "Authors": "Microsoft",
-    "License": "MIT",
-    "LicenseUrl": "https://licenses.nuget.org/MIT"
-  },
-  {
-    "PackageId": "Microsoft.NET.ILLink.Tasks",
-    "PackageVersion": "11.0.0",
-    "PackageProjectUrl": "https://dot.net/",
-    "Copyright": "© Microsoft Corporation. All rights reserved.",
-    "Authors": "Microsoft",
-    "License": "MIT",
-    "LicenseUrl": "https://licenses.nuget.org/MIT"
-  },
-  {
     "PackageId": "SharpHook",
     "PackageVersion": "8.0.3",
     "PackageProjectUrl": "https://sharphook.tolik.io/",

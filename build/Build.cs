@@ -195,13 +195,9 @@ class Build : NukeBuild
 				.SetFileVersion(buildInfo["version"])
 				.SetAssemblyVersion(buildInfo["version"])
 				.SetOutput(output)
+				.EnableSelfContained()
 				.EnableNoRestore()
 			);
-
-			foreach (AbsolutePath symbols in output.GlobDirectories("*.dSYM"))
-			{
-				symbols.DeleteDirectory();
-			}
 		});
 
 }
