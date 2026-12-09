@@ -364,16 +364,16 @@
     <value>受け取るアップデートのチャンネルを選択します。切り替えると以前のバージョンがインストールされる場合があります</value>
   </data>
   <data name="Settings.Update.Channel.Release" xml:space="preserve">
-    <value>リリース</value>
+    <value>Release</value>
   </data>
   <data name="Settings.Update.Channel.Nightly" xml:space="preserve">
-    <value>ナイトリー</value>
+    <value>Nightly</value>
   </data>
   <data name="Settings.Update.Channel.Alpha" xml:space="preserve">
-    <value>アルファ</value>
+    <value>Alpha</value>
   </data>
   <data name="Settings.Update.Channel.Beta" xml:space="preserve">
-    <value>ベータ</value>
+    <value>Beta</value>
   </data>
   <data name="WebBrowser.NativeMenu.Edit" xml:space="preserve">
     <value>編集</value>
