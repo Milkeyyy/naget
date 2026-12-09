@@ -100,6 +100,10 @@
 - 対応 RID: `win-x64`, `win-arm64`, `osx-arm64`
 - macOS では `ShowInDock = false` (トレイ常駐アプリ)
 - 更新は Velopack (`vpk` CLI) で管理、チャネル名は `{os}-{arch}-{channel}`、更新ベース URL は `https://nagetupd.milkeyyy.com/{release|nightly}/`
+- アップデートチャンネルは設定画面の「アップデート」から release / nightly を選択できる。`ConfigManager.Config.UpdateChannel` に保存し、空欄はビルド時の `release_channel` に従う
+- `Updater` は `UpdateOptions.ExplicitChannel` に `{os}-{arch}-{channel}` を渡してチャンネルを切り替える。ビルド時と異なるチャンネルを選んだ場合のみ `AllowVersionDowngrade` を有効にする
+- alpha は通常の選択肢に含めない (`v1.0.0-alpha.1` 固定フィードのため)。alpha ビルドまたは Config が alpha のときだけ表示する
+- Microsoft Store 版はチャンネル選択 UI を表示しない (更新はストアが管理する)
 - 更新先のパスは `update` ブランチの `_redirects` で GitHub Releases の Assets にリダイレクトしている。release のタグは `Build Release` が公開時に `_redirects` を書き換える
 - DEBUG ビルドのみ `AvaloniaUI.DiagnosticsSupport` (DevTools) を使用
 - macOS は自己署名証明書 (`naget Self Signed`) で署名する。`scripts/macos-self-signed-cert.sh` が証明書と `--timestamp` を外す codesign ラッパーを用意し、`Build_osx-arm64_nightly.sh` が `VPK_SIGN_APP_IDENTITY` を設定する。証明書が変わると TCC (アクセシビリティ) の許可が失効するため、CI では `MACOS_CERT_P12` / `MACOS_CERT_PASSWORD` に同じ証明書を登録する

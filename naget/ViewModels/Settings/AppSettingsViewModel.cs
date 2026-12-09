@@ -1,8 +1,10 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using naget.Assets.Locales;
 using naget.Helpers;
 using naget.Models.Config;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -46,6 +48,13 @@ public partial class AppSettingsViewModel : ObservableObject
 
 	#region アップデート関連
 	public ICommand CheckUpdateCommand { get; }
+
+	public static bool IsUpdateChannelVisible => !PackageHelper.IsPackaged();
+
+	public ReadOnlyCollection<UpdateChannelOption> UpdateChannelList { get; }
+
+	[ObservableProperty]
+	private UpdateChannelOption selectedUpdateChannel = null!;
 	#endregion
 
 	public static bool IsDonationVisible => !PackageHelper.IsPackaged();
@@ -63,6 +72,18 @@ public partial class AppSettingsViewModel : ObservableObject
 
 		// アップデートチェックコマンド
 		CheckUpdateCommand = new AsyncRelayCommand(() => App.Updater.ManualCheck(true));
+
+		List<UpdateChannelOption> updateChannels =
+		[
+			new("release", Resources.Settings_Update_Channel_Release),
+			new("nightly", Resources.Settings_Update_Channel_Nightly)
+		];
+		if (App.ProductReleaseChannel == "alpha" || ConfigManager.Config.UpdateChannel == "alpha")
+		{
+			updateChannels.Insert(0, new("alpha", Resources.Settings_Update_Channel_Alpha));
+		}
+		UpdateChannelList = updateChannels.AsReadOnly();
+		SelectedUpdateChannel = UpdateChannelList[0];
 
 		// アプリケーション情報表示コマンド
 		AboutClickCommand = new RelayCommand(() =>
@@ -91,6 +112,8 @@ public partial class AppSettingsViewModel : ObservableObject
 		StartupBusy = true;
 		StartupEnabled = await StartupManager.GetEnabledAsync();
 		StartupBusy = false;
+
+		SelectedUpdateChannel = UpdateChannelList.FirstOrDefault(c => c.Code == Updater.GetEffectiveChannel()) ?? UpdateChannelList[UpdateChannelList.Count - 1];
 
 		ViewIsLoaded = true;
 	}
@@ -123,6 +146,14 @@ public partial class AppSettingsViewModel : ObservableObject
 		LanguageNoteTextIsVisible = value.Code != Assets.Locales.Resources.Culture.Name;
 		// コンフィグの言語設定を更新
 		ConfigManager.Config.Language = value.Code;
+	}
+
+	partial void OnSelectedUpdateChannelChanged(UpdateChannelOption value)
+	{
+		if (!ViewIsLoaded) return;
+		App.Logger.Debug($"Selected Update Channel Changed: {value.Code}");
+		ConfigManager.Config.UpdateChannel = value.Code;
+		ConfigManager.Save();
 	}
 
 	/// <summary>

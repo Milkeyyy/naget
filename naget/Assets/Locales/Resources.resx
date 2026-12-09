@@ -357,6 +357,21 @@
   <data name="Settings.Update.CheckUpdate" xml:space="preserve">
     <value>Check Update</value>
   </data>
+  <data name="Settings.Update.Channel" xml:space="preserve">
+    <value>Update Channel</value>
+  </data>
+  <data name="Settings.Update.Channel.Description" xml:space="preserve">
+    <value>Choose the channel to receive updates from. Switching channels may install an older version.</value>
+  </data>
+  <data name="Settings.Update.Channel.Release" xml:space="preserve">
+    <value>Release</value>
+  </data>
+  <data name="Settings.Update.Channel.Nightly" xml:space="preserve">
+    <value>Nightly</value>
+  </data>
+  <data name="Settings.Update.Channel.Alpha" xml:space="preserve">
+    <value>Alpha</value>
+  </data>
   <data name="WebBrowser.NativeMenu.Edit" xml:space="preserve">
     <value>Edit</value>
   </data>

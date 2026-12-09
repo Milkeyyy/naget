@@ -45,6 +45,7 @@ public class ConfigClass
 	// コンフィグの各項目
 	public string Language { get; set; } // 言語コード ("en-US", "ja-JP")
 	public string Theme { get; set; } // テーマの名前 ("Default", "Dark", "Light")
+	public string UpdateChannel { get; set; } = string.Empty;
 	public List<HotKey.HotKeyGroup> HotKeys { get; set; }
 	public BrowserWindowConfig BrowserWindow { get; set; }
 	public SearchWindowConfig SearchWindow { get; set; }
@@ -126,6 +127,12 @@ public class SearchWindowConfig
 }
 
 public class Language(string code, string displayName)
+{
+	public string Code { get; } = code;
+	public string DisplayName { get; } = displayName;
+}
+
+public class UpdateChannelOption(string code, string displayName)
 {
 	public string Code { get; } = code;
 	public string DisplayName { get; } = displayName;

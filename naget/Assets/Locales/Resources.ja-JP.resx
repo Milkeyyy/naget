@@ -357,6 +357,21 @@
   <data name="Settings.Update.CheckUpdate" xml:space="preserve">
     <value>アップデートを確認</value>
   </data>
+  <data name="Settings.Update.Channel" xml:space="preserve">
+    <value>アップデートチャンネル</value>
+  </data>
+  <data name="Settings.Update.Channel.Description" xml:space="preserve">
+    <value>受け取るアップデートのチャンネルを選択します。切り替えると以前のバージョンがインストールされる場合があります</value>
+  </data>
+  <data name="Settings.Update.Channel.Release" xml:space="preserve">
+    <value>リリース</value>
+  </data>
+  <data name="Settings.Update.Channel.Nightly" xml:space="preserve">
+    <value>ナイトリー</value>
+  </data>
+  <data name="Settings.Update.Channel.Alpha" xml:space="preserve">
+    <value>アルファ</value>
+  </data>
   <data name="WebBrowser.NativeMenu.Edit" xml:space="preserve">
     <value>編集</value>
   </data>

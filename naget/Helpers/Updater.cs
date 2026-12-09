@@ -2,6 +2,7 @@
 using Avalonia.Threading;
 using FluentAvalonia.UI.Controls;
 using naget.Assets.Locales;
+using naget.Models.Config;
 using naget.Services;
 using naget.Views.Dialog;
 using System;
@@ -58,11 +59,17 @@ public class Updater
 	{
 		try
 		{
-			var url = GetUpdateUrl();
-			App.Logger.Debug($"Update URL: {url}");
+			string channel = GetEffectiveChannel();
+			string url = GetUpdateUrl(channel);
+			App.Logger.Debug($"Update URL: {url} (channel: {channel})");
 
-			var source = new SimpleWebSource(url);
-			var mgr = new UpdateManager(source);
+			SimpleWebSource source = new(url);
+			UpdateOptions options = new()
+			{
+				ExplicitChannel = $"{VelopackRuntimeInfo.SystemRid}-{channel}",
+				AllowVersionDowngrade = channel != App.ProductReleaseChannel
+			};
+			UpdateManager mgr = new(source, options);
 
 			var newVersion = await mgr.CheckForUpdatesAsync();
 
@@ -191,7 +198,21 @@ public class Updater
 		);
 	}
 
-	private static string GetUpdateUrl()
+	public static string GetEffectiveChannel()
+	{
+		string configured = ConfigManager.Config.UpdateChannel;
+		if (string.IsNullOrEmpty(configured)) return App.ProductReleaseChannel;
+
+		return configured switch
+		{
+			"alpha" => "alpha",
+			"release" => "release",
+			"nightly" => "nightly",
+			_ => App.ProductReleaseChannel
+		};
+	}
+
+	private static string GetUpdateUrl(string channel)
 	{
 		// 1. コマンドライン引数から URL を探す
 		for (int i = 0; i < App.CmdArgs.Length; i++)
@@ -208,7 +229,7 @@ public class Updater
 
 		// 2. チャネル別のデフォルト URL を返す
 		// Velopack はディレクトリの URL を期待する
-		string baseUrl = App.ProductReleaseChannel switch
+		string baseUrl = channel switch
 		{
 			"alpha" => "https://nagetupd.milkeyyy.com/alpha/",
 			"release" => "https://nagetupd.milkeyyy.com/release/",

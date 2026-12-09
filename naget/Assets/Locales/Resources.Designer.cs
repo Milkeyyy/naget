@@ -916,6 +916,51 @@ namespace naget.Assets.Locales {
         }
         
         /// <summary>
+        ///   Update Channel に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Update_Channel {
+            get {
+                return ResourceManager.GetString("Settings.Update.Channel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Alpha に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Update_Channel_Alpha {
+            get {
+                return ResourceManager.GetString("Settings.Update.Channel.Alpha", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Choose the channel to receive updates from. Switching channels may install an older version. に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Update_Channel_Description {
+            get {
+                return ResourceManager.GetString("Settings.Update.Channel.Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Nightly に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Update_Channel_Nightly {
+            get {
+                return ResourceManager.GetString("Settings.Update.Channel.Nightly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Release に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Update_Channel_Release {
+            get {
+                return ResourceManager.GetString("Settings.Update.Channel.Release", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Update に類似しているローカライズされた文字列を検索します。
         /// </summary>
         public static string Settings_Update_Check {
