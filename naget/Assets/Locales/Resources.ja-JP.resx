@@ -372,6 +372,9 @@
   <data name="Settings.Update.Channel.Alpha" xml:space="preserve">
     <value>アルファ</value>
   </data>
+  <data name="Settings.Update.Channel.Beta" xml:space="preserve">
+    <value>ベータ</value>
+  </data>
   <data name="WebBrowser.NativeMenu.Edit" xml:space="preserve">
     <value>編集</value>
   </data>

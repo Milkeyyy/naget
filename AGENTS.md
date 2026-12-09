@@ -12,7 +12,7 @@
 - `UpdateLibraryList` が `naget/library.json` を `nuget-license` で再生成する。ツールは `.config/dotnet-tools.json` (4.0.19) で固定し、`dotnet tool restore` もターゲット内で実行。初回はネットワークが必要で、失敗時は既存の一覧を残してビルドを継続する
 - ライセンス一覧の対象は `naget/naget.csproj`。`scripts/custom.json` で特定パッケージの除外・差し替えができる
 - ビルド出力は `_Pack/{runtime}/Build/`
-- リリース作業 (vpk パッキングと GitHub Releases アップロード) は `Build_win-x64_nightly.bat` / `Build_win-arm64_nightly.bat` / `Build_osx-arm64_nightly.sh` を使用。CI は `.github/workflows/build-nightly.yml` (nightly) と `.github/workflows/build-release.yml` (release)
+- リリース作業 (vpk パッキングと GitHub Releases アップロード) は `Build_win-x64_nightly.bat` / `Build_win-arm64_nightly.bat` / `Build_osx-arm64_nightly.sh` を使用。CI は `.github/workflows/build-nightly.yml` (nightly)、`.github/workflows/build-beta.yml` (beta)、`.github/workflows/build-release.yml` (release)
 - Microsoft Store 用パッケージは `scripts/pack-msix.ps1` で作成する (`dotnet` CLI 不可、Visual Studio の MSBuild が必要)。`Build Release` の `Build Store Package` ジョブが `windows-latest` で同じスクリプトを実行し、`.msixupload` を draft release に添付する。Store 版は self-contained JIT。`scripts/pack-msix.ps1` が WAP に `SelfContained=true` を渡し、`-Platforms` で対象アーキテクチャを指定できる
 - リリースは `main` ブランチで管理する。`dev` から `main` へ PR を作成してマージすると、GitHub Actions の `Build Release` が `v{version}` の draft release を自動作成する。公開は手動で行う
 - `dev -> main` の PR では `Build Check` (`dotnet build`) のみ実行される
@@ -99,8 +99,9 @@
 
 - 対応 RID: `win-x64`, `win-arm64`, `osx-arm64`
 - macOS では `ShowInDock = false` (トレイ常駐アプリ)
-- 更新は Velopack (`vpk` CLI) で管理、チャネル名は `{os}-{arch}-{channel}`、更新ベース URL は `https://nagetupd.milkeyyy.com/{release|nightly}/`
-- アップデートチャンネルは設定画面の「アップデート」から release / nightly を選択できる。`ConfigManager.Config.UpdateChannel` に保存し、空欄はビルド時の `release_channel` に従う
+- 更新は Velopack (`vpk` CLI) で管理、チャネル名は `{os}-{arch}-{channel}`、更新ベース URL は `https://nagetupd.milkeyyy.com/{release|beta|nightly}/`
+- アップデートチャンネルは設定画面の「アップデート」から release / beta / nightly を選択できる。`ConfigManager.Config.UpdateChannel` に保存し、空欄はビルド時の `release_channel` に従う
+- beta ブランチは `dev` から作成し、`dev` → `beta` の PR で更新する。`.github/workflows/build-beta.yml` を手動実行すると `v{version}-beta.N` の draft prerelease を作成し、`update` ブランチの `_redirects` に `/beta/latest` と `/beta/*` を書き込む。`workflow_dispatch` には default branch (`main`) 上にも同じ workflow ファイルが必要
 - `Updater` は `UpdateOptions.ExplicitChannel` に `{os}-{arch}-{channel}` を渡してチャンネルを切り替える。ビルド時と異なるチャンネルを選んだ場合のみ `AllowVersionDowngrade` を有効にする
 - alpha は通常の選択肢に含めない (`v1.0.0-alpha.1` 固定フィードのため)。alpha ビルドまたは Config が alpha のときだけ表示する
 - Microsoft Store 版はチャンネル選択 UI を表示しない (更新はストアが管理する)

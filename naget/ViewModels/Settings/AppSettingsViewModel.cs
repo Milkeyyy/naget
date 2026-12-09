@@ -76,6 +76,7 @@ public partial class AppSettingsViewModel : ObservableObject
 		List<UpdateChannelOption> updateChannels =
 		[
 			new("release", Resources.Settings_Update_Channel_Release),
+			new("beta", Resources.Settings_Update_Channel_Beta),
 			new("nightly", Resources.Settings_Update_Channel_Nightly)
 		];
 		if (App.ProductReleaseChannel == "alpha" || ConfigManager.Config.UpdateChannel == "alpha")

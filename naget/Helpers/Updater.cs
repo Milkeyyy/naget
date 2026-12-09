@@ -206,6 +206,7 @@ public class Updater
 		return configured switch
 		{
 			"alpha" => "alpha",
+			"beta" => "beta",
 			"release" => "release",
 			"nightly" => "nightly",
 			_ => App.ProductReleaseChannel
@@ -232,6 +233,7 @@ public class Updater
 		string baseUrl = channel switch
 		{
 			"alpha" => "https://nagetupd.milkeyyy.com/alpha/",
+			"beta" => "https://nagetupd.milkeyyy.com/beta/",
 			"release" => "https://nagetupd.milkeyyy.com/release/",
 			_ => "https://nagetupd.milkeyyy.com/nightly/"
 		};

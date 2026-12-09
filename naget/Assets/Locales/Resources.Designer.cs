@@ -934,6 +934,15 @@ namespace naget.Assets.Locales {
         }
         
         /// <summary>
+        ///   Beta に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        public static string Settings_Update_Channel_Beta {
+            get {
+                return ResourceManager.GetString("Settings.Update.Channel.Beta", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Choose the channel to receive updates from. Switching channels may install an older version. に類似しているローカライズされた文字列を検索します。
         /// </summary>
         public static string Settings_Update_Channel_Description {
