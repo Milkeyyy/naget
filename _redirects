@@ -1,3 +1,5 @@
 /alpha/latest https://github.com/Milkeyyy/naget/releases/tag/v1.0.0-alpha.1 307
 /alpha/* https://github.com/Milkeyyy/naget/releases/download/v1.0.0-alpha.1/:splat 307
 /nightly/* https://github.com/Milkeyyy/naget/releases/download/nightly/:splat 307
+/beta/latest https://github.com/Milkeyyy/naget/releases/tag/v1.0.0-beta.1 307
+/beta/* https://github.com/Milkeyyy/naget/releases/download/v1.0.0-beta.1/:splat 307
