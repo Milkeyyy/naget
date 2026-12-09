@@ -9,9 +9,9 @@ using System.Diagnostics;
 
 namespace naget.Views;
 
-public partial class SettingsWindow : AppWindow
+public partial class SettingsWindow : FAAppWindow
 {
-	private readonly Frame _contentFrame;
+	private readonly FAFrame _contentFrame;
 
 	public SettingsWindow()
 	{
@@ -28,28 +28,31 @@ public partial class SettingsWindow : AppWindow
 			e.Cancel = true;
 		};
 
-		_contentFrame = this.FindControl<Frame>("contentFrame")!;
-		NavigationView nv = this.FindControl<NavigationView>("navigationMenu")!;
+		_contentFrame = this.FindControl<FAFrame>("contentFrame")!;
+		FANavigationView nv = this.FindControl<FANavigationView>("navigationMenu")!;
 		nv.SelectionChanged += OnNavigationMenuSelectionChanged;
-		nv.SelectedItem = nv.MenuItems.ElementAt(0);
+		nv.SelectedItem = nv.MenuItems[0];
 	}
 
-	private void OnNavigationMenuSelectionChanged(object? sender, NavigationViewSelectionChangedEventArgs e)
+	private void OnNavigationMenuSelectionChanged(object? sender, FANavigationViewSelectionChangedEventArgs e)
 	{
-		if (e.SelectedItem is NavigationViewItem nvi)
+		if (e.SelectedItem is FANavigationViewItem nvi)
 		{
 			if (nvi.Tag == null) return; // タグがnullの場合は何もしない
 
 			App.Logger.Debug($"Navigation Selected: {nvi.Tag}");
 
-			string smpPage = $"naget.Views.Settings.{nvi.Tag}";
-
-			App.Logger.Debug($"- Page: {smpPage}");
-
-			Type? pageType = Type.GetType(smpPage);
+			Type? pageType = nvi.Tag switch
+			{
+				"SearchView" => typeof(naget.Views.Settings.SearchView),
+				"ShortcutKeyView" => typeof(naget.Views.Settings.ShortcutKeyView),
+				"InAppBrowserView" => typeof(naget.Views.Settings.InAppBrowserView),
+				"AppSettingsView" => typeof(naget.Views.Settings.AppSettingsView),
+				_ => null
+			};
 			if (pageType == null) return;
 
-			_contentFrame.Navigate(pageType, null, new EntranceNavigationTransitionInfo());
+			_contentFrame.Navigate(pageType, null, new FAEntranceNavigationTransitionInfo());
 		}
 	}
 }

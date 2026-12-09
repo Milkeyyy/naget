@@ -1,5 +1,5 @@
 ﻿using Avalonia.Controls;
-using Epoxy;
+using CommunityToolkit.Mvvm.ComponentModel;
 using FluentAvalonia.UI.Controls;
 using naget.Assets.Locales;
 using naget.Views.Settings;
@@ -11,7 +11,7 @@ public static class SuperDialog
 {
 	public static async Task Info(Window root, string title, string content)
 	{
-		ContentDialog dialog = new()
+		FAContentDialog dialog = new()
 		{
 			//HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
 			//VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
@@ -28,12 +28,12 @@ public static class SuperDialog
 
 	public static async Task TaskInfo(string title, string content)
 	{
-		var dialog = new TaskDialog
+		var dialog = new FATaskDialog
 		{
 			Title = title,
 			Content = content,
 			Buttons = {
-			new TaskDialogButton { Text = "OK" }
+			new FATaskDialogButton { Text = "OK" }
 		}
 		};
 		await dialog.ShowAsync();
@@ -43,7 +43,7 @@ public static class SuperDialog
 	{
 		InputDialogContent content = new();
 
-		var dialog = new ContentDialog
+		var dialog = new FAContentDialog
 		{
 			// 作成画面
 			Content = content,
@@ -63,19 +63,21 @@ public static class SuperDialog
 		vm.InputTitle = inputTitle;
 
 		// ダイアログを表示する
-		ContentDialogResult result = await dialog.ShowAsync();
+		FAContentDialogResult result = await dialog.ShowAsync();
 
 		// キャンセルボタンが押された場合は null を返す
-		if (result == ContentDialogResult.None) return null;
+		if (result == FAContentDialogResult.None) return null;
 
 		// 入力内容を返す
 		return vm.InputValue;
 	}
 }
 
-[ViewModel]
-public class InputDialogViewModel
+public partial class InputDialogViewModel : ObservableObject
 {
-	public string InputTitle { get; set; } = string.Empty;
-	public string InputValue { get; set; } = string.Empty;
+	[ObservableProperty]
+	private string inputTitle = string.Empty;
+
+	[ObservableProperty]
+	private string inputValue = string.Empty;
 }

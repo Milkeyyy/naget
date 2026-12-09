@@ -1,5 +1,6 @@
 ﻿param(
-	[string]$Configuration = "Release"
+	[string]$Configuration = "Release",
+	[string]$Platforms = "x64|arm64"
 )
 
 $ErrorActionPreference = "Stop"
@@ -49,18 +50,25 @@ try {
 	$buildInfo | Add-Member -NotePropertyName "full_version" -NotePropertyValue "$version-store.0" -Force
 	[System.IO.File]::WriteAllText($buildInfoPath, ($buildInfo | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
 
+	$buildStarted = Get-Date
+
 	Write-Host "Restoring..." -ForegroundColor Cyan
 	& $msbuild $solutionPath /t:Restore /p:Configuration=$Configuration /p:Platform=x64 /nologo
 	if ($LASTEXITCODE -ne 0) { throw "Restore に失敗しました ($LASTEXITCODE)" }
 
-	Write-Host "Building $appxVersion..." -ForegroundColor Cyan
-	& $msbuild $wapprojPath `
-		/p:Configuration=$Configuration `
-		/p:Platform=x64 `
-		/p:UapAppxPackageBuildMode=StoreUpload `
-		/p:AppxBundle=Always `
-		/p:AppxBundlePlatforms="x64|arm64" `
-		/nologo
+	$buildArgs = @(
+		$wapprojPath
+		"/p:Configuration=$Configuration"
+		"/p:Platform=x64"
+		"/p:UapAppxPackageBuildMode=StoreUpload"
+		"/p:AppxBundle=Always"
+		"/p:AppxBundlePlatforms=$Platforms"
+		"/p:SelfContained=true"
+		"/nologo"
+	)
+
+	Write-Host "Building $appxVersion ($Platforms)..." -ForegroundColor Cyan
+	& $msbuild @buildArgs
 	if ($LASTEXITCODE -ne 0) { throw "パッケージのビルドに失敗しました ($LASTEXITCODE)" }
 }
 finally {
@@ -68,8 +76,9 @@ finally {
 }
 
 $upload = Get-ChildItem (Join-Path $packageDir "AppPackages") -Recurse -Filter *.msixupload |
+	Where-Object { $_.LastWriteTime -ge $buildStarted } |
 	Sort-Object LastWriteTime -Descending |
 	Select-Object -First 1
-if ($null -eq $upload) { throw ".msixupload が見つかりませんでした" }
+if ($null -eq $upload) { throw "今回のビルドで .msixupload が生成されませんでした" }
 
 Write-Host "完了: $($upload.FullName)" -ForegroundColor Green

@@ -1,5 +1,5 @@
-﻿using Avalonia.Controls;
-using Epoxy;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Controls;
 using naget.Assets.Locales;
 using naget.Models.Config;
@@ -10,71 +10,57 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace naget.ViewModels.Settings;
 
-[ViewModel]
-public class SearchViewModel
+public partial class SearchViewModel : ObservableObject
 {
-	public Well<UserControl> ViewWell { get; } = Well.Factory.Create<UserControl>();
+	[ObservableProperty]
+	private ReadOnlyCollection<SearchEngineViewModel> searchEngineList = new([]);
 
-	public ReadOnlyCollection<SearchEngineViewModel> SearchEngineList { get; private set; }
+	[ObservableProperty]
+	private int searchWindowOffsetX;
 
-	public int SearchWindowOffsetX { get; set; }
-	public int SearchWindowOffsetY { get; set; }
+	[ObservableProperty]
+	private int searchWindowOffsetY;
 
-	public Command CreateSearchEngineCommand { get; }
-	public Command ReloadSearchEngineCommand { get; }
+	public ICommand CreateSearchEngineCommand { get; }
+	public ICommand ReloadSearchEngineCommand { get; }
 
 	private bool ViewIsLoaded;
 
 	public SearchViewModel()
 	{
-		SearchEngineList = new([]);
-
-		// ビューがロードされた時の処理
-		ViewWell.Add(Control.LoadedEvent, () =>
-		{
-			App.Logger.Debug("SearchView Loaded");
-			ViewIsLoaded = false;
-			SearchWindowOffsetX = ConfigManager.Config.SearchWindow.OffsetX;
-			SearchWindowOffsetY = ConfigManager.Config.SearchWindow.OffsetY;
-			LoadSearchEngineList();
-			ViewIsLoaded = true;
-			return default;
-		});
-
 		// 検索エンジンの作成コマンド
-		CreateSearchEngineCommand = Command.Factory.Create(async () =>
-		{
-			await ShowInputDialogAsync();
-		});
+		CreateSearchEngineCommand = new AsyncRelayCommand(ShowInputDialogAsync);
 
 		// 検索エンジンの削除コマンド
-		ReloadSearchEngineCommand = Command.Factory.Create(() =>
-		{
-			App.Logger.Debug("Delete Search Engine Command");
-			LoadSearchEngineList();
-			return default;
-		});
+		ReloadSearchEngineCommand = new RelayCommand(LoadSearchEngineList);
 	}
 
-	[PropertyChanged(nameof(SearchWindowOffsetX))]
-	private ValueTask SearchWindowOffsetXChanged(int value)
+	public void OnLoaded()
 	{
-		if (!ViewIsLoaded) return default;
+		App.Logger.Debug("SearchView Loaded");
+		ViewIsLoaded = false;
+		SearchWindowOffsetX = ConfigManager.Config.SearchWindow.OffsetX;
+		SearchWindowOffsetY = ConfigManager.Config.SearchWindow.OffsetY;
+		LoadSearchEngineList();
+		ViewIsLoaded = true;
+	}
+
+	partial void OnSearchWindowOffsetXChanged(int value)
+	{
+		if (!ViewIsLoaded) return;
 		App.Logger.Debug($"Search Window Offset X Changed: {value}");
 		ConfigManager.Config.SearchWindow.OffsetX = value;
-		return default;
 	}
 
-	[PropertyChanged(nameof(SearchWindowOffsetY))]
-	private ValueTask SearchWindowOffsetYChanged(int value)
+	partial void OnSearchWindowOffsetYChanged(int value)
 	{
-		if (!ViewIsLoaded) return default;
+		if (!ViewIsLoaded) return;
 		App.Logger.Debug($"Search Window Offset Y Changed: {value}");
 		ConfigManager.Config.SearchWindow.OffsetY = value;
-		return default;
 	}
 
 	public void LoadSearchEngineList()
@@ -84,19 +70,10 @@ public class SearchViewModel
 		SearchEngineList = new(SearchEngineManager.EngineList.Select(v => new SearchEngineViewModel(v, ReloadSearchEngineCommand)).ToList());
 	}
 
-	[PropertyChanged(nameof(SearchEngineList))]
-	private ValueTask SearchEngineListChangedAsync(ReadOnlyCollection<SearchEngineClass> value)
-	{
-	 	App.Logger.Debug("Search Engine List Changed");
-		// 検索エンジン一覧を読み込み直す
-		LoadSearchEngineList();
-		return default;
-	}
-
 	public async Task ShowInputDialogAsync()
 	{
-		var vm = new SearchEngineDialogContentViewModel();
-		var dialog = new ContentDialog
+		SearchEngineDialogContentViewModel vm = new();
+		FAContentDialog dialog = new()
 		{
 			// 作成画面
 			Content = new SearchEngineDialogContent
@@ -112,9 +89,9 @@ public class SearchViewModel
 		};
 
 		// ダイアログを表示する
-		var result = await dialog.ShowAsync();
+		FAContentDialogResult result = await dialog.ShowAsync();
 
-		if (result == ContentDialogResult.Primary)
+		if (result == FAContentDialogResult.Primary)
 		{
 			App.Logger.Debug("Search Engine Create Dialog - User clicked Create");
 			if (string.IsNullOrWhiteSpace(vm.Name) || string.IsNullOrWhiteSpace(vm.Url))
@@ -137,18 +114,17 @@ public class SearchViewModel
 	}
 }
 
-[ViewModel]
 public class SearchEngineViewModel
 {
 	public string Id { get; set; } = string.Empty;
 	public string Name { get; set; } = string.Empty;
 	public string Uri { get; set; } = string.Empty;
 
-	public Command EditSearchEngineCommand { get; }
-	public Command DeleteSearchEngineCommand { get; }
-	public Command ReloadSearchEngineCommand { get; }
+	public ICommand EditSearchEngineCommand { get; }
+	public ICommand DeleteSearchEngineCommand { get; }
+	public ICommand ReloadSearchEngineCommand { get; }
 
-	public SearchEngineViewModel(SearchEngineClass searchEngine, Command reloadCommand)
+	public SearchEngineViewModel(SearchEngineClass searchEngine, ICommand reloadCommand)
 	{
 		Id = searchEngine.Id;
 		Name = searchEngine.Name;
@@ -156,24 +132,16 @@ public class SearchEngineViewModel
 		ReloadSearchEngineCommand = reloadCommand;
 
 		// 検索エンジンの編集コマンド
-		EditSearchEngineCommand = Command.Factory.Create(async () =>
-		{
-			App.Logger.Debug($"Edit Search Engine: {Name} ({Id})");
-			await ShowEditDialogAsync();
-		});
+		EditSearchEngineCommand = new AsyncRelayCommand(ShowEditDialogAsync);
 
 		// 検索エンジンの削除コマンド
-		DeleteSearchEngineCommand = Command.Factory.Create(async () =>
-		{
-			App.Logger.Debug($"Delete Search Engine: {Name} ({Id})");
-			await ShowDeleteDialogAsync();
-		});
+		DeleteSearchEngineCommand = new AsyncRelayCommand(ShowDeleteDialogAsync);
 	}
 
 	public async Task ShowEditDialogAsync()
 	{
-		var vm = new SearchEngineDialogContentViewModel();
-		var dialog = new ContentDialog
+		SearchEngineDialogContentViewModel vm = new();
+		FAContentDialog dialog = new()
 		{
 			// 作成画面
 			Content = new SearchEngineDialogContent
@@ -193,9 +161,9 @@ public class SearchEngineViewModel
 		vm.Url = Uri;
 
 		// ダイアログを表示する
-		var result = await dialog.ShowAsync();
+		FAContentDialogResult result = await dialog.ShowAsync();
 
-		if (result == ContentDialogResult.Primary)
+		if (result == FAContentDialogResult.Primary)
 		{
 			App.Logger.Debug("Search Engine Create Dialog - User clicked Create");
 			if (string.IsNullOrWhiteSpace(vm.Name) || string.IsNullOrWhiteSpace(vm.Url))
@@ -222,7 +190,7 @@ public class SearchEngineViewModel
 	private static readonly CompositeFormat deleteDialogContentDesc = CompositeFormat.Parse(Resources.Settings_Search_SearchEngine_Dialog_Delete_Description);
 	public async Task ShowDeleteDialogAsync()
 	{
-		var dialog = new ContentDialog
+		FAContentDialog dialog = new()
 		{
 			// 説明
 			Content = string.Format(null, deleteDialogContentDesc, Name),
@@ -237,14 +205,14 @@ public class SearchEngineViewModel
 		};
 
 		// ダイアログを表示する
-		var result = await dialog.ShowAsync();
+		FAContentDialogResult result = await dialog.ShowAsync();
 
-		if (result == ContentDialogResult.Primary)
+		if (result == FAContentDialogResult.Primary)
 		{
 			App.Logger.Debug("Search Engine Delete Dialog - User clicked Delete");
 
 			// 検索エンジンを削除する
-			var r = SearchEngineManager.Delete(Id);
+			bool r = SearchEngineManager.Delete(Id);
 
 			// 削除できなかった場合はダイアログで通知する
 			if (!r)

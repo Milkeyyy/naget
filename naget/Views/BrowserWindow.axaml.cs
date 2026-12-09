@@ -1,4 +1,4 @@
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -18,6 +18,16 @@ public partial class BrowserWindow : Window
 		Panel webViewHost = this.FindControl<Panel>("WebViewHost")!;
 		BrowserWindowViewModel vm = new(webViewHost);
 		DataContext = vm;
+		Opened += (_, _) =>
+		{
+			vm.OnWindowOpened();
+			WindowState = vm.WindowState;
+		};
+		PropertyChanged += (_, e) =>
+		{
+			if (e.Property == WindowStateProperty) vm.WindowState = WindowState;
+		};
+		Closing += (_, _) => vm.OnWindowClosing();
 
 		var addressBox = this.FindControl<TextBox>("AddressBox");
 		addressBox!.GotFocus += (s, e) => vm.AddressBoxFocused = true;
@@ -35,7 +45,7 @@ public partial class BrowserWindow : Window
 		};
 	}
 
-	private void TabView_TabCloseRequested(TabView sender, TabViewTabCloseRequestedEventArgs e)
+	private void TabView_TabCloseRequested(FATabView sender, FATabViewTabCloseRequestedEventArgs e)
 	{
 		if (DataContext is BrowserWindowViewModel vm && e.Item is BrowserTabViewModel tab) vm.CloseTab(tab);
 	}

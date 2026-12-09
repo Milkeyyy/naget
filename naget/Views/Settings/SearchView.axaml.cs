@@ -9,6 +9,8 @@ public partial class SearchView : UserControl
 	{
 		InitializeComponent();
 
-		DataContext = new SearchViewModel();
+		SearchViewModel vm = new();
+		DataContext = vm;
+		Loaded += (_, _) => vm.OnLoaded();
 	}
 }

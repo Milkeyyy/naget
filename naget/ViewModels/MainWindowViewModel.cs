@@ -1,25 +1,30 @@
-﻿using Epoxy;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using naget.Common;
 using naget.Helpers;
 using naget.Models.SearchEngine;
 using naget.Services;
 using System;
+using System.Windows.Input;
 
 namespace naget.ViewModels;
 
-[ViewModel]
-public class MainWindowViewModel
+public partial class MainWindowViewModel : ObservableObject
 {
 	public string ProductNameText { get; } = App.ProductName;
 	public string ProductVersionText { get; } = App.ProductVersion;
-	public string SearchWord { get; set; } = string.Empty;
+
+	[ObservableProperty]
+	private string searchWord = string.Empty;
 
 	// 選択中の検索エンジン
 	private SearchEngineClass? _currentSearchEngine;
-	public string? CurrentSearchEngineName { get; set; }
+
+	[ObservableProperty]
+	private string? currentSearchEngineName;
 
 	// 検索実行コマンド
-	public Command SearchCommand { get; }
+	public ICommand SearchCommand { get; }
 
 	/// <summary>
 	/// ブラウザーを開いて検索を実行する
@@ -41,7 +46,7 @@ public class MainWindowViewModel
 		// 検索エンジンを読み込む
 		if (EngineId != null)
 		{
-			var engine = SearchEngineManager.Get(EngineId);
+			SearchEngineClass? engine = SearchEngineManager.Get(EngineId);
 			_currentSearchEngine = engine ?? SearchEngineManager.EngineList[0];
 		}
 		else
@@ -63,10 +68,6 @@ public class MainWindowViewModel
 	public MainWindowViewModel()
 	{
 		_currentSearchEngine = SearchEngineManager.EngineList[0];
-		SearchCommand = Command.Factory.Create(() =>
-		{
-			DoSearch();
-			return default;
-		});
+		SearchCommand = new RelayCommand(DoSearch);
 	}
 }

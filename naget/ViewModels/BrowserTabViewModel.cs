@@ -1,8 +1,6 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
-using Epoxy;
 using naget.Assets.Locales;
-using naget.Helpers;
 using naget.Models.BrowserHistory;
 using naget.Models.Config;
 using System;
@@ -161,11 +159,6 @@ public class BrowserTabViewModel : INotifyPropertyChanged
 
 		WebView.AdapterCreated += (sender, e) =>
 		{
-			if (OperatingSystem.IsWindows())
-			{
-				WebView2Interop.DisableStatusBar(WebView);
-			}
-
 			if (OperatingSystem.IsWindows() && WebView.UserAgent is string userAgent)
 			{
 				WebView.UserAgent = userAgent + " " + App.ProductName + "/" + App.ProductVersion;
@@ -224,7 +217,10 @@ public class BrowserTabViewModel : INotifyPropertyChanged
 
 		try
 		{
-			await Task.WhenAny(navigationCompleted.Task, Task.Delay(TimeSpan.FromSeconds(2)));
+			await navigationCompleted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+		}
+		catch (TimeoutException)
+		{
 		}
 		finally
 		{
@@ -267,7 +263,7 @@ public class BrowserTabViewModel : INotifyPropertyChanged
 			// WebView2 の InvokeScript は JSON エンコードされた結果を返すためデコードする (macOS は生の文字列)
 			try
 			{
-				script = JsonSerializer.Deserialize<string>(script ?? string.Empty);
+				script = JsonSerializer.Deserialize(script ?? string.Empty, AppJsonSerializerContext.Default.String);
 			}
 			catch (JsonException)
 			{

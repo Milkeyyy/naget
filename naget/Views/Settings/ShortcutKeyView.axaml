@@ -2,17 +2,17 @@
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-			 xmlns:epoxy="https://github.com/kekyo/Epoxy"
 			 xmlns:ui="using:FluentAvalonia.UI.Controls"
 			 xmlns:cv="clr-namespace:naget.Converter;assembly=naget"
 			 xmlns:vm="using:naget.ViewModels.Settings"
+			 xmlns:hotkey="using:naget.Models.Config.HotKey"
+			 xmlns:searchengine="using:naget.Models.SearchEngine"
 			 xmlns:lang="clr-namespace:naget.Assets.Locales;assembly=naget"
 			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 			 x:Class="naget.Views.Settings.ShortcutKeyView"
 			 x:DataType="vm:ShortcutKeyViewModel"
 			 Focusable="True"
 			 IsTabStop="False"
-			 epoxy:Fountain.Well="{Binding ShortcutKeyWell}"
 >
 
 	<Design.DataContext>
@@ -29,25 +29,25 @@
 			<TextBlock Text="{x:Static lang:Resources.Settings_Tab_ShortcutKey}" Margin="0 0 0 20" FontSize="20" FontWeight="Bold"/>
 
 			<!--アクセシビリティ権限の注意書き-->
-			<ui:InfoBar Title="{x:Static lang:Resources.Accessibility_InfoBar_Title}" Message="{x:Static lang:Resources.Accessibility_InfoBar_Message}" Severity="Warning" IsOpen="{Binding AccessibilityWarningIsVisible}" IsClosable="False" Margin="0 0 0 10">
-				<ui:InfoBar.ActionButton>
+			<ui:FAInfoBar Title="{x:Static lang:Resources.Accessibility_InfoBar_Title}" Message="{x:Static lang:Resources.Accessibility_InfoBar_Message}" Severity="Warning" IsOpen="{Binding AccessibilityWarningIsVisible}" IsClosable="False" Margin="0 0 0 10">
+				<ui:FAInfoBar.ActionButton>
 					<!--アクセシビリティ権限のダイアログを開くボタン-->
 					<Button Content="{x:Static lang:Resources.Accessibility_InfoBar_Action}" Command="{Binding OpenAccessibilityPermissionDialogCommand}"/>
-				</ui:InfoBar.ActionButton>
-			</ui:InfoBar>
+				</ui:FAInfoBar.ActionButton>
+			</ui:FAInfoBar>
 
-			<ui:SettingsExpander IsExpanded="True" Header="{x:Static lang:Resources.Settings_ShortcutKey_Preset}">
-				<ui:SettingsExpander.IconSource>
-					<ui:SymbolIconSource Symbol="List"/>
-				</ui:SettingsExpander.IconSource>
+			<ui:FASettingsExpander IsExpanded="True" Header="{x:Static lang:Resources.Settings_ShortcutKey_Preset}">
+				<ui:FASettingsExpander.IconSource>
+					<ui:FASymbolIconSource Symbol="List"/>
+				</ui:FASettingsExpander.IconSource>
 				
-				<ui:SettingsExpander.Footer>
+				<ui:FASettingsExpander.Footer>
 					<StackPanel Orientation="Horizontal">
 						<!--プリセット作成ボタン-->
 						<Button Classes="accent" IsEnabled="" Margin="0 0 5 0" Command="{Binding PresetCreateCommand}">
 							<Button.Content>
 								<StackPanel Orientation="Horizontal">
-									<ui:SymbolIcon Symbol="Add" FontSize="15"/>
+									<ui:FASymbolIcon Symbol="Add" FontSize="15"/>
 									<TextBlock Foreground="White" Text="{x:Static lang:Resources.Settings_ShortcutKey_Preset_Create}" Margin="10 0 0 0"/>
 								</StackPanel>
 							</Button.Content>
@@ -55,7 +55,7 @@
 						<!--プリセット選択リスト-->
 						<ComboBox IsVisible="{Binding HotKeyPresetList.Count}" MinWidth="200" SelectedIndex="{Binding SelectedPresetIndex}" ItemsSource="{Binding HotKeyPresetList}" SelectedItem="{Binding SelectedPresetItem}">
 							<ComboBox.ItemTemplate>
-								<DataTemplate>
+								<DataTemplate x:DataType="hotkey:HotKeyGroup">
 									<TextBlock Text="{Binding Name}"/>
 								</DataTemplate>
 							</ComboBox.ItemTemplate>
@@ -64,7 +64,7 @@
 						<Button IsEnabled="{Binding HotKeyPresetList.Count}" Margin="5 0 0 0" Command="{Binding PresetRenameCommand}">
 							<Button.Content>
 								<StackPanel Orientation="Horizontal">
-									<ui:SymbolIcon Symbol="Edit" FontSize="15"/>
+									<ui:FASymbolIcon Symbol="Edit" FontSize="15"/>
 									<TextBlock Foreground="White" Text="" Margin="0 0 0 0"/>
 								</StackPanel>
 							</Button.Content>
@@ -73,19 +73,19 @@
 						<Button IsEnabled="{Binding HotKeyPresetList.Count}" Margin="5 0 0 0" Command="{Binding PresetDeleteCommand}">
 							<Button.Content>
 								<StackPanel Orientation="Horizontal">
-									<ui:SymbolIcon Symbol="Delete" FontSize="15"/>
+									<ui:FASymbolIcon Symbol="Delete" FontSize="15"/>
 									<TextBlock Foreground="White" Text="" Margin="0 0 0 0"/>
 								</StackPanel>
 							</Button.Content>
 						</Button>
 					</StackPanel>
-				</ui:SettingsExpander.Footer>
+				</ui:FASettingsExpander.Footer>
 
-				<ui:SettingsExpander Header="{x:Static lang:Resources.Settings_ShortcutKey}">
-					<ui:SettingsExpander.IconSource>
-						<ui:SymbolIconSource Symbol="Keyboard"/>
-					</ui:SettingsExpander.IconSource>
-					<ui:SettingsExpander.Footer>
+				<ui:FASettingsExpander Header="{x:Static lang:Resources.Settings_ShortcutKey}">
+					<ui:FASettingsExpander.IconSource>
+						<ui:FASymbolIconSource Symbol="Keyboard"/>
+					</ui:FASettingsExpander.IconSource>
+					<ui:FASettingsExpander.Footer>
 						<StackPanel Orientation="Horizontal">
 							<!--登録キーテキスト-->
 							<TextBlock Text="{Binding RegisteredKeysText}" VerticalAlignment="Center"/>
@@ -93,56 +93,56 @@
 							<Button Classes="accent" IsEnabled="{Binding SelectedPresetItem, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="10 0 0 0" Command="{Binding KeyRegisterCommand}" Click="OnKeyRegisterButtonClick">
 								<Button.Content>
 									<StackPanel Orientation="Horizontal">
-										<ui:SymbolIcon Symbol="{Binding KeyRegisterButtonIcon}" FontSize="15"/>
+										<ui:FASymbolIcon Symbol="{Binding KeyRegisterButtonIcon}" FontSize="15"/>
 										<TextBlock Foreground="White" Text="{Binding KeyRegisterButtonText}" Margin="10 0 0 0"/>
 									</StackPanel>
 								</Button.Content>
 							</Button>
 						</StackPanel>
-					</ui:SettingsExpander.Footer>
+					</ui:FASettingsExpander.Footer>
 
-				</ui:SettingsExpander>
+				</ui:FASettingsExpander>
 
-				<ui:SettingsExpander IsExpanded="True" Header="{x:Static lang:Resources.Settings_ShortcutKey_Action}">
-					<ui:SettingsExpander.IconSource>
-						<ui:SymbolIconSource Symbol="Open"/>
-					</ui:SettingsExpander.IconSource>
+				<ui:FASettingsExpander IsExpanded="True" Header="{x:Static lang:Resources.Settings_ShortcutKey_Action}">
+					<ui:FASettingsExpander.IconSource>
+						<ui:FASymbolIconSource Symbol="Open"/>
+					</ui:FASettingsExpander.IconSource>
 
-					<ui:SettingsExpander.Footer>
+					<ui:FASettingsExpander.Footer>
 						<StackPanel Orientation="Horizontal">
 							<!--アクション選択リスト-->
 							<ComboBox IsEnabled="{Binding SelectedPresetItem, Converter={x:Static ObjectConverters.IsNotNull}}" MinWidth="200" SelectedIndex="{Binding SelectedActionIndex}" ItemsSource="{Binding HotKeyActionList}" SelectedItem="{Binding SelectedActionItem}">
 								<ComboBox.ItemTemplate>
-									<DataTemplate>
+									<DataTemplate x:DataType="hotkey:HotKeyAction">
 										<StackPanel Orientation="Horizontal">
-											<ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20"/>
+											<ui:FASymbolIcon Symbol="{Binding Icon}" FontSize="20"/>
 											<TextBlock Text="{Binding Id, Converter={StaticResource hotKeyActionNameConverter}}" Margin="10 0 0 0"/>
 										</StackPanel>
 									</DataTemplate>
 								</ComboBox.ItemTemplate>
 							</ComboBox>
 						</StackPanel>
-					</ui:SettingsExpander.Footer>
+					</ui:FASettingsExpander.Footer>
 
 					<!--検索エンジン選択リスト-->
-					<ui:SettingsExpanderItem IsVisible="{Binding SearchEngineListIsVisible}" Content="{x:Static lang:Resources.Settings_ShortcutKey_Action_WebSearch_SearchEngine}">
-						<ui:SettingsExpanderItem.Footer>
+					<ui:FASettingsExpanderItem IsVisible="{Binding SearchEngineListIsVisible}" Content="{x:Static lang:Resources.Settings_ShortcutKey_Action_WebSearch_SearchEngine}">
+						<ui:FASettingsExpanderItem.Footer>
 							<ComboBox MinWidth="200" IsEnabled="{Binding SelectedPresetItem, Converter={x:Static ObjectConverters.IsNotNull}}" SelectedIndex="{Binding SearchEngineListSelectedIndex}" ItemsSource="{Binding SearchEngineList}" SelectedItem="{Binding SelectedSearchEngineItem}">
 								<ComboBox.ItemTemplate>
-									<DataTemplate>
+									<DataTemplate x:DataType="searchengine:SearchEngineClass">
 										<StackPanel Orientation="Horizontal">
-											<!--<ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20"/>-->
+											<!--<ui:FASymbolIcon Symbol="{Binding Icon}" FontSize="20"/>-->
 											<TextBlock Text="{Binding Name}" Margin="10 0 0 0"/>
 										</StackPanel>
 									</DataTemplate>
 								</ComboBox.ItemTemplate>
 							</ComboBox>
-						</ui:SettingsExpanderItem.Footer>
-					</ui:SettingsExpanderItem>
+						</ui:FASettingsExpanderItem.Footer>
+					</ui:FASettingsExpanderItem>
 
-				</ui:SettingsExpander>
+				</ui:FASettingsExpander>
 
-			</ui:SettingsExpander>
+			</ui:FASettingsExpander>
 		</StackPanel>
 	</ScrollViewer>
 </UserControl>

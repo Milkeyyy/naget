@@ -24,8 +24,6 @@
     "ExecutableTarget": {
       "type": "string",
       "enum": [
-        "BuildPkg",
-        "BundleApp",
         "Clean",
         "Compile",
         "LoadAndSaveBuildInfoJson",

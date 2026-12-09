@@ -3,7 +3,6 @@
 		xmlns:vm="using:naget.ViewModels"
 		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-		xmlns:epoxy="https://github.com/kekyo/Epoxy"
 		xmlns:ui="using:FluentAvalonia.UI.Controls"
 		xmlns:local="clr-namespace:naget;assembly=naget"
 		xmlns:models="using:naget.Models.BrowserHistory"
@@ -11,8 +10,6 @@
 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 		x:Class="naget.Views.BrowserWindow"
 		x:DataType="vm:BrowserWindowViewModel"
-		epoxy:Fountain.Well="{Binding BrowserWindowWell}"
-		WindowState="{Binding WindowState, Mode=TwoWay}"
 		Width="{Binding Width, Mode=TwoWay}"
 		Height="{Binding Height, Mode=TwoWay}"
 		MinWidth="800"
@@ -22,6 +19,12 @@ mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 		Icon="/Assets/Icon.ico"
 		Title="{Binding WindowTitleText}"
 >
+
+	<Window.Styles>
+		<Style Selector="ui|FATabView /template/ ContentPresenter#TabContentPresenter">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+	</Window.Styles>
 
 	<NativeMenu.Menu>
 		<NativeMenu>
@@ -55,8 +58,8 @@ mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 	<Panel>
 		<Grid RowDefinitions="Auto,*">
 
-			<ui:TabView Grid.Row="0" Margin="10 10 10 0"
-				TabItems="{Binding Tabs}"
+			<ui:FATabView Grid.Row="0" Margin="10 10 10 0"
+				TabItemsSource="{Binding Tabs}"
 				SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
 				AddTabButtonCommand="{Binding NewTabCommand}"
 				TabCloseRequested="TabView_TabCloseRequested"
@@ -64,35 +67,35 @@ mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 				CanDragTabs="False"
 				TabWidthMode="SizeToContent"
 				CloseButtonOverlayMode="Always">
-				<ui:TabView.TabItemTemplate>
+				<ui:FATabView.TabItemTemplate>
 					<DataTemplate x:DataType="vm:BrowserTabViewModel">
-						<ui:TabViewItem>
-							<ui:TabViewItem.Header>
+						<ui:FATabViewItem>
+							<ui:FATabViewItem.Header>
 								<TextBlock MaxWidth="180" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
-							</ui:TabViewItem.Header>
-						</ui:TabViewItem>
+							</ui:FATabViewItem.Header>
+						</ui:FATabViewItem>
 					</DataTemplate>
-				</ui:TabView.TabItemTemplate>
-			</ui:TabView>
+				</ui:FATabView.TabItemTemplate>
+			</ui:FATabView>
 
 			<DockPanel Grid.Row="1">
 
 				<DockPanel DockPanel.Dock="Top" Margin="10 8 10 10">
 					<Button DockPanel.Dock="Left" Background="Transparent" Height="32" Command="{Binding BackCommand}" IsEnabled="{Binding WebViewCanGoBack}" ToolTip.Tip="{x:Static lang:Resources.WebBrowser_Navigation_Back}">
-						<ui:FontIcon Glyph="&#xE112;" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontWeight="Bold" FontSize="16"/>
+						<ui:FAFontIcon Glyph="&#xE112;" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontWeight="Bold" FontSize="16"/>
 					</Button>
 					<Button DockPanel.Dock="Left" Background="Transparent" Height="32" Command="{Binding ForwardCommand}" IsEnabled="{Binding WebViewCanGoForward}" ToolTip.Tip="{x:Static lang:Resources.WebBrowser_Navigation_Forward}">
-						<ui:FontIcon Glyph="&#xE111;" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontWeight="Bold" FontSize="16"/>
+						<ui:FAFontIcon Glyph="&#xE111;" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontWeight="Bold" FontSize="16"/>
 					</Button>
 					<Button DockPanel.Dock="Left" Background="Transparent" Height="32" Command="{Binding ReloadCommand}" ToolTip.Tip="{x:Static lang:Resources.WebBrowser_Navigation_Reload}">
-						<ui:FontIcon Glyph="&#xE149;" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontWeight="Bold" FontSize="16"/>
+						<ui:FAFontIcon Glyph="&#xE149;" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontWeight="Bold" FontSize="16"/>
 					</Button>
 					<Button DockPanel.Dock="Right" Background="Transparent" Height="32" x:Name="HistoryButton" Margin="10 0 0 0" ToolTip.Tip="{x:Static lang:Resources.WebBrowser_History}">
-						<ui:FontIcon Glyph="&#xE121;" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontWeight="Bold" FontSize="16"/>
+						<ui:FAFontIcon Glyph="&#xE121;" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontWeight="Bold" FontSize="16"/>
 						<Button.Flyout>
 							<Flyout Placement="BottomEdgeAlignedRight" Opened="HistoryFlyout_Opened">
 								<Grid Width="400" RowDefinitions="Auto,Auto,*">
-									<TextBox Grid.Row="0" Margin="0 0 0 8" Text="{Binding HistoryFilter}" Watermark="{x:Static lang:Resources.WebBrowser_History_Search}"/>
+									<TextBox Grid.Row="0" Margin="0 0 0 8" Text="{Binding HistoryFilter}" PlaceholderText="{x:Static lang:Resources.WebBrowser_History_Search}"/>
 									<Grid Grid.Row="1" Margin="0 0 0 8">
 										<Button HorizontalAlignment="Right" IsVisible="{Binding IsHistoryClearButtonVisible}" Command="{Binding ShowClearHistoryConfirmCommand}" Content="{x:Static lang:Resources.WebBrowser_History_Clear}"/>
 										<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" IsVisible="{Binding IsClearHistoryConfirmVisible}">
@@ -120,7 +123,7 @@ mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 						</Button.Flyout>
 					</Button>
 					<Button DockPanel.Dock="Right" Background="Transparent" Height="32" Command="{Binding OpenInDefaultBrowserCommand}" ToolTip.Tip="{x:Static lang:Resources.WebBrowser_Navigation_OpenInDefaultBrowser}">
-						<ui:FontIcon Glyph="&#xE17C;" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontWeight="Bold" FontSize="16"/>
+						<ui:FAFontIcon Glyph="&#xE17C;" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontWeight="Bold" FontSize="16"/>
 					</Button>
 					<TextBox x:Name="AddressBox" Margin="10 0 10 0 " Background="Transparent" Height="32" TabIndex="0" Text="{Binding Address}">
 						<TextBox.KeyBindings>

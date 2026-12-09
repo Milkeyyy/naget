@@ -1,10 +1,12 @@
-﻿using Epoxy;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace naget.ViewModels.Settings;
 
-[ViewModel]
-public class SearchEngineDialogContentViewModel
+public partial class SearchEngineDialogContentViewModel : ObservableObject
 {
-	public string Name { get; set; } = string.Empty;
-	public string Url { get; set; } = string.Empty;
+	[ObservableProperty]
+	private string name = string.Empty;
+
+	[ObservableProperty]
+	private string url = string.Empty;
 }

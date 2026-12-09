@@ -1,28 +1,27 @@
-﻿using Epoxy;
+﻿using CommunityToolkit.Mvvm.Input;
 using naget.Services;
+using System.Windows.Input;
 
 namespace naget.ViewModels;
 
-[ViewModel]
 public class AppViewModel
 {
-	public Command OpenAboutCommand { get; }
-	public Command OpenInAppBrowserWindowCommand { get; }
-	public Command OpenSettingsWindowCommand { get; }
-	public Command CheckUpdateCommand { get; }
-	public Command ExitAppCommand { get; }
+	public ICommand OpenAboutCommand { get; }
+	public ICommand OpenInAppBrowserWindowCommand { get; }
+	public ICommand OpenSettingsWindowCommand { get; }
+	public ICommand CheckUpdateCommand { get; }
+	public ICommand ExitAppCommand { get; }
 
 	public AppViewModel()
 	{
 		#region コンテキストメニューの各コマンド
 		// About
-		OpenAboutCommand = Command.Factory.Create(() =>
+		OpenAboutCommand = new RelayCommand(() =>
 		{
 			App.AboutWindow!.Show();
-			return default;
 		});
 		// アプリ内ブラウザー
-		OpenInAppBrowserWindowCommand = Command.Factory.Create(() =>
+		OpenInAppBrowserWindowCommand = new RelayCommand(() =>
 		{
 			// 既にブラウザーが開いている場合はフォーカス(アクティブに)する
 			if (App.BrowserWindow.IsVisible)
@@ -31,7 +30,7 @@ public class AppViewModel
 				App.BrowserWindow.Topmost = true;
 				App.BrowserWindow.Focus(); // フォーカスできないけど一応実行する
 				App.BrowserWindow.Topmost = false;
-				return default;
+				return;
 			}
 			// スタートページを開いてウィンドウを表示する
 			if (App.BrowserWindow.DataContext is BrowserWindowViewModel bvm && bvm.Tabs.Count == 0)
@@ -39,24 +38,18 @@ public class AppViewModel
 				bvm.OpenNewTab();
 			}
 			App.BrowserWindow.Show();
-			return default;
 		});
 		// 設定画面
-		OpenSettingsWindowCommand = Command.Factory.Create(() =>
+		OpenSettingsWindowCommand = new RelayCommand(() =>
 		{
 			WindowService.ShowSettingsWindow();
-			return default;
 		});
 		// アップデートチェック
-		CheckUpdateCommand = Command.Factory.Create(async () =>
-		{
-			await App.Updater.ManualCheck();
-		});
+		CheckUpdateCommand = new AsyncRelayCommand(() => App.Updater.ManualCheck());
 		// アプリケーション終了
-		ExitAppCommand = Command.Factory.Create(() =>
+		ExitAppCommand = new RelayCommand(() =>
 		{
 			App.Exit();
-			return default;
 		});
 		#endregion
 	}

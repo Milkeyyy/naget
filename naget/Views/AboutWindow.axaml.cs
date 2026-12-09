@@ -9,7 +9,9 @@ public partial class AboutWindow : Window
 	{
 		InitializeComponent();
 
-		DataContext = new AboutWindowViewModel();
+		AboutWindowViewModel vm = new();
+		DataContext = vm;
+		Loaded += (_, _) => vm.OnLoaded();
 
 		// ウィンドウが閉じられる時のイベントをキャンセルしてウィンドウを隠す
 		Closing += (_, e) =>

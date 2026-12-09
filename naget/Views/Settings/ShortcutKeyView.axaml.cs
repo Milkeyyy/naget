@@ -10,7 +10,10 @@ public partial class ShortcutKeyView : UserControl
 	{
 		InitializeComponent();
 
-		DataContext = new ShortcutKeyViewModel();
+		ShortcutKeyViewModel vm = new();
+		DataContext = vm;
+		Loaded += (_, _) => vm.OnLoaded();
+		Unloaded += (_, _) => ShortcutKeyViewModel.OnUnloaded();
 	}
 
 	private void OnKeyRegisterButtonClick(object? sender, RoutedEventArgs e)

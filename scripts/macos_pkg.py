@@ -11,7 +11,7 @@ pkg_obj = Packages(
     pkg_bundle_id="com.milkeyyy.naget",
     pkg_version=version,
     pkg_file_structure={
-        f"_Pack/{runtime}/naget.app": "/Applications/naget.app",
+        f"_Pack/{runtime}/Bundle/naget.app": "/Applications/naget.app",
     },
 )
 

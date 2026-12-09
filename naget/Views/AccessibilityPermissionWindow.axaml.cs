@@ -11,7 +11,9 @@ public partial class AccessibilityPermissionWindow : Window
 	{
 		InitializeComponent();
 
-		DataContext = new AccessibilityPermissionWindowViewModel();
+		AccessibilityPermissionWindowViewModel vm = new();
+		DataContext = vm;
+		Loaded += (_, _) => vm.OnLoaded();
 
 		// ウィンドウが閉じられる時のイベントをキャンセルしてウィンドウを隠す
 		Closing += (_, e) =>
@@ -26,7 +28,7 @@ public partial class AccessibilityPermissionWindow : Window
 		Activated += (_, _) =>
 		{
 			if (!deactivated) return;
-			if (DataContext is AccessibilityPermissionWindowViewModel vm) vm.EnableLiveCheck();
+			vm.EnableLiveCheck();
 		};
 	}
 }

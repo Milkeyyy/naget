@@ -15,9 +15,9 @@ namespace naget.Helpers;
 
 public class Updater
 {
-	private TaskDialog downloadDialog;
+	private FATaskDialog downloadDialog;
 	private int downloadProgressValue;
-	private TaskDialogProgressState downloadProgressState;
+	private FATaskDialogProgressState downloadProgressState;
 
 	public Updater()
 	{
@@ -111,7 +111,7 @@ public class Updater
 					Dispatcher.UIThread.Post(() =>
 					{
 						downloadProgressValue = progress;
-						downloadDialog.SetProgressBarState(downloadProgressValue, TaskDialogProgressState.Normal);
+						downloadDialog.SetProgressBarState(downloadProgressValue, FATaskDialogProgressState.Normal);
 						downloadDialog.Content = string.Format(null, CompositeFormat.Parse(Resources.Updater_Dialog_Download_Downloading_Description), downloadProgressValue);
 					});
 				});
@@ -136,11 +136,11 @@ public class Updater
 			App.Logger.Error($"Update installation failed: {ex.Message}");
 			Dispatcher.UIThread.Post(() =>
 			{
-				downloadProgressState = TaskDialogProgressState.Error;
+				downloadProgressState = FATaskDialogProgressState.Error;
 				downloadDialog.SetProgressBarState(downloadProgressValue, downloadProgressState);
 				downloadDialog.Content = Resources.Updater_Dialog_Download_Failed_Description;
 				downloadDialog.Buttons.Clear();
-				downloadDialog.Buttons.Add(new TaskDialogButton(Resources.Dialog_Button_Close, TaskDialogStandardResult.Close));
+				downloadDialog.Buttons.Add(new FATaskDialogButton(Resources.Dialog_Button_Close, FATaskDialogStandardResult.Close));
 			});
 		}
 	}
@@ -151,34 +151,34 @@ public class Updater
 		downloadDialog.SubHeader = Resources.Updater_Dialog_Download_Downloading_Title;
 		downloadDialog.Content = string.Empty;
 		downloadDialog.Buttons.Clear();
-		downloadDialog.Buttons.Add(new TaskDialogButton(Resources.Dialog_Button_Cancel, TaskDialogStandardResult.Cancel));
+		downloadDialog.Buttons.Add(new FATaskDialogButton(Resources.Dialog_Button_Cancel, FATaskDialogStandardResult.Cancel));
 		downloadDialog.XamlRoot = WindowService.GetSettingsWindow();
 		downloadProgressValue = 0;
-		downloadProgressState = TaskDialogProgressState.Normal;
-		downloadDialog.SetProgressBarState(0, TaskDialogProgressState.Normal);
+		downloadProgressState = FATaskDialogProgressState.Normal;
+		downloadDialog.SetProgressBarState(0, FATaskDialogProgressState.Normal);
 	}
 
 	private static async Task<bool> ShowUpdateAvailableDialog(UpdateInfo info)
 	{
 		CompositeFormat desc = CompositeFormat.Parse(Resources.Updater_Dialog_UpdateAvailable_VersionInfo);
-		TaskDialog dialog = new()
+		FATaskDialog dialog = new()
 		{
 			Title = Resources.Updater_Dialog_UpdateAvailable_Title + " - " + App.ProductName,
 			Header = Resources.Updater_Dialog_UpdateAvailable_Title,
 			SubHeader = Resources.Updater_Dialog_UpdateAvailable_Description,
 			Content = string.Format(null, desc, App.ProductFullVersion, info.TargetFullRelease.Version.ToFullString()), // Check version property
 			Buttons = {
-				new TaskDialogButton(Resources.Dialog_Button_Yes, TaskDialogStandardResult.Yes),
-				new TaskDialogButton(Resources.Dialog_Button_No, TaskDialogStandardResult.No)
+				new FATaskDialogButton(Resources.Dialog_Button_Yes, FATaskDialogStandardResult.Yes),
+				new FATaskDialogButton(Resources.Dialog_Button_No, FATaskDialogStandardResult.No)
 			},
 			XamlRoot = WindowService.GetSettingsWindow()
 		};
 
 		Window? window = dialog.XamlRoot as Window;
 		if (window != null) window.Show();
-		TaskDialogStandardResult dialogResult = (TaskDialogStandardResult)await dialog.ShowAsync();
+		FATaskDialogStandardResult dialogResult = (FATaskDialogStandardResult)await dialog.ShowAsync();
 
-		return dialogResult == TaskDialogStandardResult.Yes;
+		return dialogResult == FATaskDialogStandardResult.Yes;
 	}
 
 	private static async Task ShowNoUpdateDialog()

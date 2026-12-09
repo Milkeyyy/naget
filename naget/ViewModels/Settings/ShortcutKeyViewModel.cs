@@ -1,5 +1,5 @@
-﻿using Avalonia.Controls;
-using Epoxy;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Controls;
 using naget.Assets.Locales;
 using naget.Helpers;
@@ -15,27 +15,28 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace naget.ViewModels.Settings;
 
-[ViewModel]
-public class ShortcutKeyViewModel
+public partial class ShortcutKeyViewModel : ObservableObject
 {
-	public Well<UserControl> ShortcutKeyWell { get; } = Well.Factory.Create<UserControl>();
-
 	#region プリセット
 	/// <summary>
 	/// プリセットの一覧 (リストの一覧へバインドされるオブジェクト)
 	/// </summary>
-	public ReadOnlyCollection<HotKeyGroup> HotKeyPresetList { get; set; } = new([]);
+	[ObservableProperty]
+	private ReadOnlyCollection<HotKeyGroup> hotKeyPresetList = new([]);
 	/// <summary>
 	/// 選択中のプリセットのオブジェクト (HotKeyGroup) (リストの選択項目へバインドされるオブジェクト)
 	/// </summary>
-	public HotKeyGroup? SelectedPresetItem { get; set; }
+	[ObservableProperty]
+	private HotKeyGroup? selectedPresetItem;
 	/// <summary>
 	/// 選択中のプリセットのインデックス
 	/// </summary>
-	public int SelectedPresetIndex { get; set; }
+	[ObservableProperty]
+	private int selectedPresetIndex;
 	/// <summary>
 	/// 選択中のプリセットの名前
 	/// </summary>
@@ -47,46 +48,50 @@ public class ShortcutKeyViewModel
 	/// <summary>
 	/// プリセット作成コマンド
 	/// </summary>
-	public Command PresetCreateCommand { get; }
+	public ICommand PresetCreateCommand { get; }
 	/// <summary>
 	/// プリセット名称変更コマンド
 	/// </summary>
-	public Command PresetRenameCommand { get; }
+	public ICommand PresetRenameCommand { get; }
 	/// <summary>
 	/// プリセット削除コマンド
 	/// </summary>
-	public Command PresetDeleteCommand { get; }
+	public ICommand PresetDeleteCommand { get; }
 	#endregion
 
 	#region キー登録
 	/// <summary>
 	/// 登録されたキーのテキスト
 	/// </summary>
-	public string RegisteredKeysText { get; private set; } = string.Empty;
+	[ObservableProperty]
+	private string registeredKeysText = string.Empty;
 	/// <summary>
 	/// キー登録ボタンのテキスト
 	/// </summary>
-	public string KeyRegisterButtonText { get; private set; } = Resources.Settings_ShortcutKey_RegisterKeys_Register;
+	[ObservableProperty]
+	private string keyRegisterButtonText = Resources.Settings_ShortcutKey_RegisterKeys_Register;
 	/// <summary>
 	/// キー登録ボタンのアイコン
 	/// </summary>
-	public string KeyRegisterButtonIcon { get; private set; } = "PlayFilled";
+	[ObservableProperty]
+	private string keyRegisterButtonIcon = "PlayFilled";
 	/// <summary>
 	/// キー登録モードかどうか
 	/// </summary>
-	public bool KeyRegistrationMode { get; private set; }
+	[ObservableProperty]
+	private bool keyRegistrationMode;
 	/// <summary>
 	/// キー登録コマンド
 	/// </summary>
-	public Command KeyRegisterCommand { get; }
+	public ICommand KeyRegisterCommand { get; }
 	/// <summary>
 	/// キー登録終了コマンド
 	/// </summary>
-	public Command KeyRegisterEndCommand { get; }
+	public ICommand KeyRegisterEndCommand { get; }
 	/// <summary>
 	/// キー登録キャンセルコマンド
 	/// </summary>
-	public Command KeyRegisterCancelCommand { get; }
+	public ICommand KeyRegisterCancelCommand { get; }
 	#endregion
 
 	#region ホットキーアクション
@@ -97,7 +102,8 @@ public class ShortcutKeyViewModel
 	/// <summary>
 	/// 選択中のアクションのオブジェクト (リストの選択項目へバインドされるオブジェクト)
 	/// </summary>
-	public HotKeyAction? SelectedActionItem { get; set; }
+	[ObservableProperty]
+	private HotKeyAction? selectedActionItem;
 	/// <summary>
 	/// 選択中のアクションのタイプ
 	/// </summary>
@@ -108,7 +114,8 @@ public class ShortcutKeyViewModel
 	/// <summary>
 	/// 選択中のアクションのインデックス
 	/// </summary>
-	public int SelectedActionIndex { get; set; }
+	[ObservableProperty]
+	private int selectedActionIndex;
 	/// <summary>
 	/// 選択中のプリセットのアクション
 	/// </summary>
@@ -123,15 +130,18 @@ public class ShortcutKeyViewModel
 	/// <summary>
 	/// 選択中の検索エンジン (リストの選択項目へバインドされるオブジェクト)
 	/// </summary>
-	public SearchEngineClass? SelectedSearchEngineItem { get; set; }
+	[ObservableProperty]
+	private SearchEngineClass? selectedSearchEngineItem;
 	/// <summary>
 	/// 選択中の検索エンジンのインデックス
 	/// </summary>
-	public int SearchEngineListSelectedIndex { get; set; }
+	[ObservableProperty]
+	private int searchEngineListSelectedIndex;
 	/// <summary>
 	/// 検索エンジンのリストを表示するかどうか
 	/// </summary>
-	public bool SearchEngineListIsVisible { get; set; }
+	[ObservableProperty]
+	private bool searchEngineListIsVisible;
 	#endregion
 
 	public bool ViewIsLoaded { get; set; }
@@ -140,74 +150,28 @@ public class ShortcutKeyViewModel
 	public bool HotKeyActionLoaded { get; set; }
 	public bool HotKeyActionSearchEngineLoaded { get; set; }
 
-	public bool AccessibilityWarningIsVisible { get; private set; }
+	[ObservableProperty]
+	private bool accessibilityWarningIsVisible;
 
-	public Command ExitCommand { get; }
-	public Command OpenAccessibilityPermissionDialogCommand { get; }
+	public ICommand ExitCommand { get; }
+	public ICommand OpenAccessibilityPermissionDialogCommand { get; }
 
 	public ShortcutKeyViewModel()
 	{
 		// アクセシビリティ権限の状態が変わったら注意書きを更新する
 		HotKeyHelper.AccessibilityApiStateChanged += OnAccessibilityApiStateChanged;
 
-		// ビューがロードされた時の処理
-		ShortcutKeyWell.Add(Control.LoadedEvent, () =>
-		{
-			App.Logger.Debug("ShortcutKeyView Loaded");
-
-			RegisteredKeysText = string.Empty;
-			KeyRegisterButtonText = Resources.Settings_ShortcutKey_RegisterKeys_Register;
-			KeyRegisterButtonIcon = "PlayFilled";
-
-			ViewIsLoaded = true;
-
-			// アクセシビリティ権限が許可されていない場合は注意書きを表示する
-			AccessibilityWarningIsVisible = !HotKeyHelper.IsAccessibilityApiEnabled();
-
-			// プリセット等を読み込む 登録されているプリセットの個数が0の場合はnull
-			LoadPresetList();
-
-			/*HotKeyPresetListLoaded = true;
-
-			SelectedPresetIndex = 0;
-			if (SelectedPresetItem != null) SelectedActionItem = HotKeyAction.GetActionByType(SelectedPresetItem.Action.ActionType);*/
-
-			return default;
-		});
-		// ビューがアンロードされた時の処理
-		ShortcutKeyWell.Add(Control.UnloadedEvent, () =>
-		{
-			App.Logger.Debug("ShortcutKeyView Unloaded");
-
-			// キーの登録をキャンセルする
-			HotKeyHelper.CancelKeyRegistration();
-
-			return default;
-		});
-
 		// プリセット作成コマンド
-		PresetCreateCommand = Command.Factory.Create(async () =>
-		{
-			App.Logger.Debug("Execute PresetCreateCommand");
-			await ShowInputDialogAsync();
-		});
+		PresetCreateCommand = new AsyncRelayCommand(ShowInputDialogAsync);
 
 		// プリセット名称変更コマンド
-		PresetRenameCommand = Command.Factory.Create(async () =>
-		{
-			App.Logger.Debug("Execute SelectedPresetItem");
-			await ShowPresetRenameDialogAsync();
-		});
+		PresetRenameCommand = new AsyncRelayCommand(ShowPresetRenameDialogAsync);
 
 		// プリセット削除コマンド
-		PresetDeleteCommand = Command.Factory.Create(async () =>
-		{
-			App.Logger.Debug("Execute PresetDeleteCommand");
-			await ShowPresetDeleteDialogAsync();
-		});
+		PresetDeleteCommand = new AsyncRelayCommand(ShowPresetDeleteDialogAsync);
 
 		// キー登録コマンド
-		KeyRegisterCommand = Command.Factory.Create(async () =>
+		KeyRegisterCommand = new AsyncRelayCommand(async () =>
 		{
 			App.Logger.Debug("Execute KeyRegisterCommand");
 			App.Logger.Debug("- KeyRegistrationMode: " + KeyRegistrationMode);
@@ -215,7 +179,7 @@ public class ShortcutKeyViewModel
 			{
 				App.Logger.Debug("End Key Registration");
 				// キー登録モードを終了する
-				var result = HotKeyHelper.EndKeyRegistration();
+				HotKeyHelper.EndKeyRegistration();
 				KeyRegisterButtonText = Resources.Settings_ShortcutKey_RegisterKeys_Register;
 				KeyRegisterButtonIcon = "PlayFilled";
 			}
@@ -225,7 +189,7 @@ public class ShortcutKeyViewModel
 				// キー登録モードに入る
 				KeyRegistrationMode = true;
 				// キーが押されるたびに押された(登録される)キーを表示する
-				var progress = new Progress<string>(keys =>
+				Progress<string> progress = new(keys =>
 				{
 					RegisteredKeysText = keys;
 				});
@@ -236,50 +200,71 @@ public class ShortcutKeyViewModel
 		});
 
 		// キー登録終了コマンド
-		KeyRegisterEndCommand = Command.Factory.Create(() =>
+		KeyRegisterEndCommand = new RelayCommand(() =>
 		{
 			App.Logger.Debug("Execute KeyRegisterEndCommand");
 			App.Logger.Debug("- KeyRegistrationMode: " + KeyRegistrationMode);
 			if (KeyRegistrationMode)
 			{
 				App.Logger.Debug("End Key Registraion");
-				var result = HotKeyHelper.EndKeyRegistration();
+				HotKeyHelper.EndKeyRegistration();
 				KeyRegisterButtonText = Resources.Settings_ShortcutKey_RegisterKeys_Register;
 				KeyRegisterButtonIcon = "PlayFilled";
 			}
-			return default;
 		});
 
 		// キー登録キャンセルコマンド
-		KeyRegisterCancelCommand = Command.Factory.Create(() =>
+		KeyRegisterCancelCommand = new RelayCommand(() =>
 		{
 			App.Logger.Debug("Execute KeyRegisterCancelCommand");
 			App.Logger.Debug("- KeyRegistrationMode: " + KeyRegistrationMode);
 			if (KeyRegistrationMode)
 			{
 				App.Logger.Debug("Cancel Key Registraion");
-				var result = HotKeyHelper.CancelKeyRegistration();
+				HotKeyHelper.CancelKeyRegistration();
 				KeyRegisterButtonText = Resources.Settings_ShortcutKey_RegisterKeys_Register;
 				KeyRegisterButtonIcon = "PlayFilled";
 				// 現在登録されているキーを表示し直す
 				RegisteredKeysText = SelectedPresetItem?.ToString() ?? Resources.Settings_ShortcutKey_Preset_NotSet;
 			}
-			return default;
 		});
 
 		// アクセシビリティ権限の設定画面を開くコマンド
-		OpenAccessibilityPermissionDialogCommand = Command.Factory.Create(() =>
+		OpenAccessibilityPermissionDialogCommand = new RelayCommand(() =>
 		{
 			App.Logger.Debug("Execute OpenAccessibilityPermissionDialogCommand");
 			WindowService.ShowAccessibilityPermissionWindow();
-			return default;
 		});
 
-		ExitCommand = Command.Factory.Create(() =>
+		ExitCommand = new RelayCommand(() =>
 		{
 			Environment.Exit(0);
-			return default;
 		});
+	}
+
+	public void OnLoaded()
+	{
+		App.Logger.Debug("ShortcutKeyView Loaded");
+
+		RegisteredKeysText = string.Empty;
+		KeyRegisterButtonText = Resources.Settings_ShortcutKey_RegisterKeys_Register;
+		KeyRegisterButtonIcon = "PlayFilled";
+
+		ViewIsLoaded = true;
+
+		// アクセシビリティ権限が許可されていない場合は注意書きを表示する
+		AccessibilityWarningIsVisible = !HotKeyHelper.IsAccessibilityApiEnabled();
+
+		// プリセット等を読み込む 登録されているプリセットの個数が0の場合はnull
+		LoadPresetList();
+	}
+
+	public static void OnUnloaded()
+	{
+		App.Logger.Debug("ShortcutKeyView Unloaded");
+
+		// キーの登録をキャンセルする
+		HotKeyHelper.CancelKeyRegistration();
 	}
 
 	private void OnAccessibilityApiStateChanged(object? sender, EventArgs e)
@@ -317,7 +302,7 @@ public class ShortcutKeyViewModel
 
 		if (HotKeyPresetList.Count == 0 || SelectedPresetIndex == -1) return;
 
-		var action = HotKeyPresetList[SelectedPresetIndex].Action;
+		HotKeyAction action = HotKeyPresetList[SelectedPresetIndex].Action;
 
 		// 選択されたプリセットのアクションを設定する
 		ConfigManager.HotKeyManager.List[SelectedPresetIndex].ActionType = SelectedActionItem!.ActionType;
@@ -342,7 +327,7 @@ public class ShortcutKeyViewModel
 		
 		App.Logger.Debug(" - SearchEngineId: " + eid);
 		
-		var se = SearchEngineManager.Get(eid);
+		SearchEngineClass? se = SearchEngineManager.Get(eid);
 		if (se != null)
 		{
 			App.Logger.Debug(" - SearchEngine is not null");
@@ -360,8 +345,7 @@ public class ShortcutKeyViewModel
 	/// </summary>
 	/// <param name="value"></param>
 	/// <returns></returns>
-	[PropertyChanged(nameof(KeyRegistrationMode))]
-	private ValueTask KeyRegistrationModeChanged(bool value)
+	partial void OnKeyRegistrationModeChanged(bool value)
 	{
 		App.Logger.Debug("KeyRegistrationMode Changed: " + KeyRegistrationMode);
 		// キー登録モードが有効になった場合はキー登録ボタンのテキストを変更する
@@ -376,8 +360,10 @@ public class ShortcutKeyViewModel
 			KeyRegisterButtonIcon = "PlayFilled";
 		}
 		// 登録されているホットキーを更新する
-		if (HotKeyPresetList != null) RegisteredKeysText = HotKeyPresetList[SelectedPresetIndex].ToString();
-		return default;
+		if (SelectedPresetIndex >= 0 && SelectedPresetIndex < HotKeyPresetList.Count)
+		{
+			RegisteredKeysText = HotKeyPresetList[SelectedPresetIndex].ToString();
+		}
 	}
 
 	/// <summary>
@@ -385,8 +371,7 @@ public class ShortcutKeyViewModel
 	/// </summary>
 	/// <param name="value"></param>
 	/// <returns></returns>
-	[PropertyChanged(nameof(SelectedPresetItem))]
-	private ValueTask SelectedPresetItemChanged(HotKeyGroup? value)
+	partial void OnSelectedPresetItemChanged(HotKeyGroup? value)
 	{
 		App.Logger.Debug("SelectedPresetItem Changed: " + SelectedPresetName);
 
@@ -395,12 +380,12 @@ public class ShortcutKeyViewModel
 		if (value == null)
 		{
 			App.Logger.Debug("SelectedPresetItem is null");
-			return default;
+			return;
 		}
 
 		HotKeyPresetLoaded = false;
 
-		if (!ViewIsLoaded || !HotKeyPresetListLoaded || value == null) return default;
+		if (!ViewIsLoaded || !HotKeyPresetListLoaded || value == null) return;
 
 		// 選択されたプリセットに登録されているキーを表示する
 		RegisteredKeysText = value?.ToString() ?? Resources.Settings_ShortcutKey_Preset_NotSet;
@@ -424,8 +409,6 @@ public class ShortcutKeyViewModel
 		HotKeyPresetLoaded = true;
 		
 		SaveValue();
-
-		return default;
 	}
 
 	/// <summary>
@@ -433,12 +416,11 @@ public class ShortcutKeyViewModel
 	/// </summary>
 	/// <param name="value"></param>
 	/// <returns></returns>
-	[PropertyChanged(nameof(SelectedActionItem))]
-	private ValueTask SelectedActionItemChanged(HotKeyAction? value)
+	partial void OnSelectedActionItemChanged(HotKeyAction? value)
 	{
 		App.Logger.Debug("SelectedActionItem Changed: " + value?.Name);
 
-		if (!ViewIsLoaded || !HotKeyPresetListLoaded || value == null) return default;
+		if (!ViewIsLoaded || !HotKeyPresetListLoaded || value == null) return;
 
 		HotKeyActionLoaded = false;
 
@@ -462,26 +444,22 @@ public class ShortcutKeyViewModel
 			HotKeyActionLoaded = true;
 		}
 		SaveValue();
-		return default;
 	}
 
-	[PropertyChanged(nameof(SearchEngineListIsVisible))]
-	private ValueTask SearchEngineListIsVisibleChanged(bool value)
+	partial void OnSearchEngineListIsVisibleChanged(bool value)
 	{
 		App.Logger.Debug("SearchEngineListIsVisible Changed: " + value);
 		HotKeyActionSearchEngineLoaded = false;
-		return default;
 	}
 
 	/// <summary>
 	/// 選択された検索エンジンが変更された時の処理
 	/// </summary>
-	[PropertyChanged(nameof(SelectedSearchEngineItem))]
-	private ValueTask SelectedSearchEngineItemChanged(SearchEngineClass value)
+	partial void OnSelectedSearchEngineItemChanged(SearchEngineClass? value)
 	{
 		App.Logger.Debug("SelectedSearchEngineItem Changed: " + value?.Id);
 
-		if (!ViewIsLoaded || !HotKeyPresetListLoaded || value == null) return default;
+		if (!ViewIsLoaded || !HotKeyPresetListLoaded || value == null) return;
 
 		if (HotKeyPresetList?.Count != 0 && SelectedPresetItem != null && SearchEngineList != null)
 		{
@@ -492,14 +470,12 @@ public class ShortcutKeyViewModel
 			}
 			SaveValue();
 		}
-
-		return default;
 	}
 
 	public async Task ShowInputDialogAsync()
 	{
-		var vm = new ShortcutKeyPresetCreatorViewModel();
-		var dialog = new ContentDialog
+		ShortcutKeyPresetCreatorViewModel vm = new();
+		FAContentDialog dialog = new()
 		{
 			// 作成画面
 			Content = new ShortcutKeyPresetCreator
@@ -517,9 +493,9 @@ public class ShortcutKeyViewModel
 			//PrimaryButtonCommand = command
 		};
 
-		var result = await dialog.ShowAsync();
+		FAContentDialogResult result = await dialog.ShowAsync();
 
-		if (result == ContentDialogResult.Primary)
+		if (result == FAContentDialogResult.Primary)
 		{
 			App.Logger.Debug("HotKey Preset Create Dialog - User clicked Create");
 			if (string.IsNullOrWhiteSpace(vm.PresetName))
@@ -568,7 +544,7 @@ public class ShortcutKeyViewModel
 	{
 		if (SelectedPresetItem == null) return;
 
-		var dialog = new ContentDialog
+		FAContentDialog dialog = new()
 		{
 			// 説明
 			Content = string.Format(null, deleteDialogContentDesc, SelectedPresetItem.Name),
@@ -583,9 +559,9 @@ public class ShortcutKeyViewModel
 		};
 
 		// ダイアログを表示する
-		var result = await dialog.ShowAsync();
+		FAContentDialogResult result = await dialog.ShowAsync();
 
-		if (result == ContentDialogResult.Primary)
+		if (result == FAContentDialogResult.Primary)
 		{
 			App.Logger.Debug("Preset Delete Dialog - User clicked Delete");
 

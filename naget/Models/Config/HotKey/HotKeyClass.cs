@@ -31,7 +31,7 @@ public class HotKeyGroup
 	/// <summary>
 	/// キー
 	/// </summary>
-	[JsonConverter(typeof(JsonStringEnumConverter))]
+	[JsonConverter(typeof(JsonStringEnumConverter<KeyCode>))]
 	public KeyCode Key { get; set; }
 
 	/// <summary>

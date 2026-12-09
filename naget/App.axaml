@@ -28,7 +28,7 @@
 		<Style Selector="Button.accent PathIcon">
 			<Setter Property="Foreground" Value="White" />
 		</Style>
-		<Style Selector="Button.accent ui|SymbolIcon">
+		<Style Selector="Button.accent ui|FASymbolIcon">
 			<Setter Property="Foreground" Value="White" />
 		</Style>
 
