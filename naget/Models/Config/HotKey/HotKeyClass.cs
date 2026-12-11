@@ -2,6 +2,7 @@
 using SharpHook.Data;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
 
 namespace naget.Models.Config.HotKey;
@@ -87,15 +88,48 @@ public class HotKeyGroup
 	{
 		if (Key == KeyCode.VcUndefined) return Resources.Settings_ShortcutKey_Preset_NotSet;
 
-		var parts = new List<string>();
-		if (Modifiers.HasFlag(KeyModifiers.Control)) parts.Add("Ctrl");
-		if (Modifiers.HasFlag(KeyModifiers.Alt)) parts.Add("Alt");
-		if (Modifiers.HasFlag(KeyModifiers.Shift)) parts.Add("Shift");
-		if (Modifiers.HasFlag(KeyModifiers.Meta)) parts.Add("Meta");
+		return string.Join(" + ", GetKeyNames());
+	}
 
-		parts.Add(KeyCodeName.Get(Key));
+	public ReadOnlyCollection<string> GetKeyNames()
+	{
+		return GetKeyNames(Key, Modifiers);
+	}
 
-		return string.Join(" + ", parts);
+	public static ReadOnlyCollection<string> GetKeyNames(KeyCode key, KeyModifiers modifiers)
+	{
+		List<string> parts = [];
+		if (modifiers.HasFlag(KeyModifiers.Control)) parts.Add(GetModifierName(KeyModifiers.Control));
+		if (modifiers.HasFlag(KeyModifiers.Alt)) parts.Add(GetModifierName(KeyModifiers.Alt));
+		if (modifiers.HasFlag(KeyModifiers.Shift)) parts.Add(GetModifierName(KeyModifiers.Shift));
+		if (modifiers.HasFlag(KeyModifiers.Meta)) parts.Add(GetModifierName(KeyModifiers.Meta));
+		if (key != KeyCode.VcUndefined) parts.Add(KeyCodeName.Get(key));
+
+		return new(parts);
+	}
+
+	private static string GetModifierName(KeyModifiers modifier)
+	{
+		if (OperatingSystem.IsMacOS())
+		{
+			return modifier switch
+			{
+				KeyModifiers.Control => "⌃",
+				KeyModifiers.Alt => "⌥",
+				KeyModifiers.Shift => "⇧",
+				KeyModifiers.Meta => "⌘",
+				_ => string.Empty
+			};
+		}
+
+		return modifier switch
+		{
+			KeyModifiers.Control => "Ctrl",
+			KeyModifiers.Alt => "Alt",
+			KeyModifiers.Shift => "Shift",
+			KeyModifiers.Meta => OperatingSystem.IsWindows() ? "Win" : "Super",
+			_ => string.Empty
+		};
 	}
 }
 

@@ -2,7 +2,6 @@
 using Avalonia.Controls;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using naget.Assets.Locales;
 using naget.Models.Config;
 using naget.Models.Config.HotKey;
 using SharpHook;
@@ -359,7 +358,7 @@ public static class HotKeyHelper
 		hasMousePointerCoordinates = true;
 	}
 
-	public static async Task<bool> StartKeyRegistrationAsync(string groupId, IProgress<string>? progress = null)
+	public static async Task<bool> StartKeyRegistrationAsync(string groupId, IProgress<HotKeyRegistrationProgress>? progress = null)
 	{
 		// キー登録が既に行われている場合は何もしない
 		if (registrationMode == HotKeyRegistrationMode.Registering) return false;
@@ -398,13 +397,6 @@ public static class HotKeyHelper
 		{
 			while (registrationMode == HotKeyRegistrationMode.Registering)
 			{
-				// UI更新
-				var textParts = new List<string>();
-				if (currentModifiers.HasFlag(KeyModifiers.Control)) textParts.Add("Ctrl");
-				if (currentModifiers.HasFlag(KeyModifiers.Alt)) textParts.Add("Alt");
-				if (currentModifiers.HasFlag(KeyModifiers.Shift)) textParts.Add("Shift");
-				if (currentModifiers.HasFlag(KeyModifiers.Meta)) textParts.Add("Meta");
-
 				if (detectedKey != KeyCode.VcUndefined)
 				{
 					// キーが検知されたらループを抜ける
@@ -412,14 +404,7 @@ public static class HotKeyHelper
 					break;
 				}
 
-				if (textParts.Count == 0)
-				{
-					progress?.Report(Resources.Settings_ShortcutKey_RegisterKeys_PressEscToCancel);
-				}
-				else
-				{
-					progress?.Report(string.Join(" + ", textParts) + " + ...");
-				}
+				progress?.Report(new(HotKeyGroup.GetKeyNames(KeyCode.VcUndefined, currentModifiers), false));
 
 				await Task.Delay(10);
 			}
@@ -439,11 +424,11 @@ public static class HotKeyHelper
 		}
 
 		// 渡されたIDに該当するグループにキーを登録する
-		var g = ConfigManager.HotKeyManager.RegisterKeys(registrationGroupId, pressedKey, pressedModifiers);
+		HotKeyGroup g = ConfigManager.HotKeyManager.RegisterKeys(registrationGroupId, pressedKey, pressedModifiers);
 		// キーの登録を終了
 		EndKeyRegistration();
 		// 新たに登録されたキーをUIに表示する
-		progress?.Report(g.ToString());
+		progress?.Report(new(g.GetKeyNames(), true));
 
 		return true;
 	}
@@ -514,3 +499,5 @@ public enum HotKeyRegistrationMode
 	Registering = 1,
 	Canceled = -1
 }
+
+public sealed record HotKeyRegistrationProgress(ReadOnlyCollection<string> Keys, bool IsComplete);

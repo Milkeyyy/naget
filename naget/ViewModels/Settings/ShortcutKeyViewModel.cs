@@ -9,6 +9,7 @@ using naget.Models.SearchEngine;
 using naget.Services;
 using naget.Views.Dialog;
 using naget.Views.Settings;
+using SharpHook.Data;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -61,10 +62,24 @@ public partial class ShortcutKeyViewModel : ObservableObject
 
 	#region キー登録
 	/// <summary>
-	/// 登録されたキーのテキスト
+	/// 登録されたキーの一覧
 	/// </summary>
 	[ObservableProperty]
-	private string registeredKeysText = string.Empty;
+	private ReadOnlyCollection<string> registeredKeys = new([]);
+	/// <summary>
+	/// キーの代わりに表示するメッセージ
+	/// </summary>
+	[ObservableProperty]
+	private string registeredKeysMessage = string.Empty;
+	/// <summary>
+	/// キーの登録待ちかどうか
+	/// </summary>
+	[ObservableProperty]
+	private bool isWaitingForKey;
+	/// <summary>
+	/// 登録されたキーが存在するかどうか
+	/// </summary>
+	public bool HasRegisteredKeys => RegisteredKeys.Count > 0;
 	/// <summary>
 	/// キー登録ボタンのテキスト
 	/// </summary>
@@ -189,9 +204,9 @@ public partial class ShortcutKeyViewModel : ObservableObject
 				// キー登録モードに入る
 				KeyRegistrationMode = true;
 				// キーが押されるたびに押された(登録される)キーを表示する
-				Progress<string> progress = new(keys =>
+				Progress<HotKeyRegistrationProgress> progress = new(state =>
 				{
-					RegisteredKeysText = keys;
+					ShowRegistrationProgress(state);
 				});
 				// キー登録を開始する
 				await HotKeyHelper.StartKeyRegistrationAsync(SelectedPresetId, progress);
@@ -225,7 +240,7 @@ public partial class ShortcutKeyViewModel : ObservableObject
 				KeyRegisterButtonText = Resources.Settings_ShortcutKey_RegisterKeys_Register;
 				KeyRegisterButtonIcon = "PlayFilled";
 				// 現在登録されているキーを表示し直す
-				RegisteredKeysText = SelectedPresetItem?.ToString() ?? Resources.Settings_ShortcutKey_Preset_NotSet;
+				ShowRegisteredKeys(SelectedPresetItem);
 			}
 		});
 
@@ -246,7 +261,7 @@ public partial class ShortcutKeyViewModel : ObservableObject
 	{
 		App.Logger.Debug("ShortcutKeyView Loaded");
 
-		RegisteredKeysText = string.Empty;
+		ShowRegisteredKeys(null);
 		KeyRegisterButtonText = Resources.Settings_ShortcutKey_RegisterKeys_Register;
 		KeyRegisterButtonIcon = "PlayFilled";
 
@@ -265,6 +280,48 @@ public partial class ShortcutKeyViewModel : ObservableObject
 
 		// キーの登録をキャンセルする
 		HotKeyHelper.CancelKeyRegistration();
+	}
+
+	private void ShowRegistrationProgress(HotKeyRegistrationProgress progress)
+	{
+		if (!progress.IsComplete && progress.Keys.Count == 0)
+		{
+			RegisteredKeys = new([]);
+			RegisteredKeysMessage = Resources.Settings_ShortcutKey_RegisterKeys_PressEscToCancel;
+			IsWaitingForKey = false;
+			return;
+		}
+
+		RegisteredKeys = progress.Keys;
+		RegisteredKeysMessage = string.Empty;
+		IsWaitingForKey = !progress.IsComplete;
+	}
+
+	private void ShowRegisteredKeys(HotKeyGroup? group)
+	{
+		IsWaitingForKey = false;
+
+		if (group == null)
+		{
+			RegisteredKeys = new([]);
+			RegisteredKeysMessage = string.Empty;
+			return;
+		}
+
+		if (group.Key == KeyCode.VcUndefined)
+		{
+			RegisteredKeys = new([]);
+			RegisteredKeysMessage = Resources.Settings_ShortcutKey_Preset_NotSet;
+			return;
+		}
+
+		RegisteredKeys = group.GetKeyNames();
+		RegisteredKeysMessage = string.Empty;
+	}
+
+	partial void OnRegisteredKeysChanged(ReadOnlyCollection<string> value)
+	{
+		OnPropertyChanged(nameof(HasRegisteredKeys));
 	}
 
 	private void OnAccessibilityApiStateChanged(object? sender, EventArgs e)
@@ -362,7 +419,7 @@ public partial class ShortcutKeyViewModel : ObservableObject
 		// 登録されているホットキーを更新する
 		if (SelectedPresetIndex >= 0 && SelectedPresetIndex < HotKeyPresetList.Count)
 		{
-			RegisteredKeysText = HotKeyPresetList[SelectedPresetIndex].ToString();
+			ShowRegisteredKeys(HotKeyPresetList[SelectedPresetIndex]);
 		}
 	}
 
@@ -380,6 +437,7 @@ public partial class ShortcutKeyViewModel : ObservableObject
 		if (value == null)
 		{
 			App.Logger.Debug("SelectedPresetItem is null");
+			ShowRegisteredKeys(null);
 			return;
 		}
 
@@ -388,7 +446,7 @@ public partial class ShortcutKeyViewModel : ObservableObject
 		if (!ViewIsLoaded || !HotKeyPresetListLoaded || value == null) return;
 
 		// 選択されたプリセットに登録されているキーを表示する
-		RegisteredKeysText = value?.ToString() ?? Resources.Settings_ShortcutKey_Preset_NotSet;
+		ShowRegisteredKeys(value);
 
 		App.Logger.Debug("- Execute");
 

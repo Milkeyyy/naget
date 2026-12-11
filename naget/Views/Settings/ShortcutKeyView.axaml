@@ -7,6 +7,7 @@
 			 xmlns:vm="using:naget.ViewModels.Settings"
 			 xmlns:hotkey="using:naget.Models.Config.HotKey"
 			 xmlns:searchengine="using:naget.Models.SearchEngine"
+			 xmlns:sys="using:System"
 			 xmlns:lang="clr-namespace:naget.Assets.Locales;assembly=naget"
 			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 			 x:Class="naget.Views.Settings.ShortcutKeyView"
@@ -23,6 +24,32 @@
 		<!--アクション名コンバーター-->
 		<cv:HotKeyActionNameConverter x:Key="hotKeyActionNameConverter"/>
 	</UserControl.Resources>
+
+	<UserControl.Styles>
+		<!--キーキャップ-->
+		<Style Selector="Border.keycap">
+			<Setter Property="Background" Value="{DynamicResource TextControlBackground}"/>
+			<Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrush}"/>
+			<Setter Property="BorderThickness" Value="1"/>
+			<Setter Property="CornerRadius" Value="5"/>
+			<Setter Property="Padding" Value="7,2"/>
+			<Setter Property="MinWidth" Value="26"/>
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="BoxShadow" Value="0 1 0 0 #33808080"/>
+		</Style>
+		<Style Selector="Border.keycap > TextBlock">
+			<Setter Property="FontFamily" Value="Menlo,Consolas,monospace"/>
+			<Setter Property="FontSize" Value="12"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="HorizontalAlignment" Value="Center"/>
+			<Setter Property="VerticalAlignment" Value="Center"/>
+		</Style>
+		<Style Selector="Border.keycap.pending">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="Opacity" Value="0.55"/>
+			<Setter Property="BoxShadow" Value="0 0 0 0 Transparent"/>
+		</Style>
+	</UserControl.Styles>
 
 	<ScrollViewer Padding="20" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
 		<StackPanel>
@@ -87,8 +114,27 @@
 					</ui:FASettingsExpander.IconSource>
 					<ui:FASettingsExpander.Footer>
 						<StackPanel Orientation="Horizontal">
-							<!--登録キーテキスト-->
-							<TextBlock Text="{Binding RegisteredKeysText}" VerticalAlignment="Center"/>
+							<!--登録キー表示-->
+							<ItemsControl ItemsSource="{Binding RegisteredKeys}" IsVisible="{Binding HasRegisteredKeys}" VerticalAlignment="Center">
+								<ItemsControl.ItemsPanel>
+									<ItemsPanelTemplate>
+										<StackPanel Orientation="Horizontal" Spacing="5"/>
+									</ItemsPanelTemplate>
+								</ItemsControl.ItemsPanel>
+								<ItemsControl.ItemTemplate>
+									<DataTemplate x:DataType="sys:String">
+										<Border Classes="keycap">
+											<TextBlock Text="{Binding}"/>
+										</Border>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+							<!--登録待ちキー表示-->
+							<Border Classes="keycap pending" IsVisible="{Binding IsWaitingForKey}" Margin="5 0 0 0">
+								<TextBlock Text="…"/>
+							</Border>
+							<!--キー未設定・登録中メッセージ-->
+							<TextBlock Text="{Binding RegisteredKeysMessage}" IsVisible="{Binding !HasRegisteredKeys}" VerticalAlignment="Center"/>
 							<!--キー登録ボタン-->
 							<Button Classes="accent" IsEnabled="{Binding SelectedPresetItem, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="10 0 0 0" Command="{Binding KeyRegisterCommand}" Click="OnKeyRegisterButtonClick">
 								<Button.Content>
