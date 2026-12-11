@@ -1,0 +1,194 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:ui="using:FluentAvalonia.UI.Controls"
+			 xmlns:cv="clr-namespace:naget.Converter;assembly=naget"
+			 xmlns:vm="using:naget.ViewModels.Settings"
+			 xmlns:hotkey="using:naget.Models.Config.HotKey"
+			 xmlns:searchengine="using:naget.Models.SearchEngine"
+			 xmlns:sys="using:System"
+			 xmlns:lang="clr-namespace:naget.Assets.Locales;assembly=naget"
+			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+			 x:Class="naget.Views.Settings.ShortcutKeyView"
+			 x:DataType="vm:ShortcutKeyViewModel"
+			 Focusable="True"
+			 IsTabStop="False"
+>
+
+	<Design.DataContext>
+		<vm:ShortcutKeyViewModel/>
+	</Design.DataContext>
+
+	<UserControl.Resources>
+		<!--アクション名コンバーター-->
+		<cv:HotKeyActionNameConverter x:Key="hotKeyActionNameConverter"/>
+	</UserControl.Resources>
+
+	<UserControl.Styles>
+		<!--キーキャップ-->
+		<Style Selector="Border.keycap">
+			<Setter Property="Background" Value="{DynamicResource TextControlBackground}"/>
+			<Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrush}"/>
+			<Setter Property="BorderThickness" Value="1"/>
+			<Setter Property="CornerRadius" Value="5"/>
+			<Setter Property="Padding" Value="7,2"/>
+			<Setter Property="MinWidth" Value="26"/>
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="BoxShadow" Value="0 1 0 0 #33808080"/>
+		</Style>
+		<Style Selector="Border.keycap > TextBlock">
+			<Setter Property="FontFamily" Value="Menlo,Consolas,monospace"/>
+			<Setter Property="FontSize" Value="12"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="HorizontalAlignment" Value="Center"/>
+			<Setter Property="VerticalAlignment" Value="Center"/>
+		</Style>
+		<Style Selector="Border.keycap.pending">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="Opacity" Value="0.55"/>
+			<Setter Property="BoxShadow" Value="0 0 0 0 Transparent"/>
+		</Style>
+	</UserControl.Styles>
+
+	<ScrollViewer Padding="20" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+		<StackPanel>
+			<TextBlock Text="{x:Static lang:Resources.Settings_Tab_ShortcutKey}" Margin="0 0 0 20" FontSize="20" FontWeight="Bold"/>
+
+			<!--アクセシビリティ権限の注意書き-->
+			<ui:FAInfoBar Title="{x:Static lang:Resources.Accessibility_InfoBar_Title}" Message="{x:Static lang:Resources.Accessibility_InfoBar_Message}" Severity="Warning" IsOpen="{Binding AccessibilityWarningIsVisible}" IsClosable="False" Margin="0 0 0 10">
+				<ui:FAInfoBar.ActionButton>
+					<!--アクセシビリティ権限のダイアログを開くボタン-->
+					<Button Content="{x:Static lang:Resources.Accessibility_InfoBar_Action}" Command="{Binding OpenAccessibilityPermissionDialogCommand}"/>
+				</ui:FAInfoBar.ActionButton>
+			</ui:FAInfoBar>
+
+			<ui:FASettingsExpander IsExpanded="True" Header="{x:Static lang:Resources.Settings_ShortcutKey_Preset}">
+				<ui:FASettingsExpander.IconSource>
+					<ui:FASymbolIconSource Symbol="List"/>
+				</ui:FASettingsExpander.IconSource>
+				
+				<ui:FASettingsExpander.Footer>
+					<StackPanel Orientation="Horizontal">
+						<!--プリセット作成ボタン-->
+						<Button Classes="accent" IsEnabled="" Margin="0 0 5 0" Command="{Binding PresetCreateCommand}">
+							<Button.Content>
+								<StackPanel Orientation="Horizontal">
+									<ui:FASymbolIcon Symbol="Add" FontSize="15"/>
+									<TextBlock Foreground="White" Text="{x:Static lang:Resources.Settings_ShortcutKey_Preset_Create}" Margin="10 0 0 0"/>
+								</StackPanel>
+							</Button.Content>
+						</Button>
+						<!--プリセット選択リスト-->
+						<ComboBox IsVisible="{Binding HotKeyPresetList.Count}" MinWidth="200" SelectedIndex="{Binding SelectedPresetIndex}" ItemsSource="{Binding HotKeyPresetList}" SelectedItem="{Binding SelectedPresetItem}">
+							<ComboBox.ItemTemplate>
+								<DataTemplate x:DataType="hotkey:HotKeyGroup">
+									<TextBlock Text="{Binding Name}"/>
+								</DataTemplate>
+							</ComboBox.ItemTemplate>
+						</ComboBox>
+						<!--プリセット名称変更ボタン-->
+						<Button IsEnabled="{Binding HotKeyPresetList.Count}" Margin="5 0 0 0" Command="{Binding PresetRenameCommand}">
+							<Button.Content>
+								<StackPanel Orientation="Horizontal">
+									<ui:FASymbolIcon Symbol="Edit" FontSize="15"/>
+									<TextBlock Foreground="White" Text="" Margin="0 0 0 0"/>
+								</StackPanel>
+							</Button.Content>
+						</Button>
+						<!--プリセット削除ボタン-->
+						<Button IsEnabled="{Binding HotKeyPresetList.Count}" Margin="5 0 0 0" Command="{Binding PresetDeleteCommand}">
+							<Button.Content>
+								<StackPanel Orientation="Horizontal">
+									<ui:FASymbolIcon Symbol="Delete" FontSize="15"/>
+									<TextBlock Foreground="White" Text="" Margin="0 0 0 0"/>
+								</StackPanel>
+							</Button.Content>
+						</Button>
+					</StackPanel>
+				</ui:FASettingsExpander.Footer>
+
+				<ui:FASettingsExpander Header="{x:Static lang:Resources.Settings_ShortcutKey}">
+					<ui:FASettingsExpander.IconSource>
+						<ui:FASymbolIconSource Symbol="Keyboard"/>
+					</ui:FASettingsExpander.IconSource>
+					<ui:FASettingsExpander.Footer>
+						<StackPanel Orientation="Horizontal">
+							<!--登録キー表示-->
+							<ItemsControl ItemsSource="{Binding RegisteredKeys}" IsVisible="{Binding HasRegisteredKeys}" VerticalAlignment="Center">
+								<ItemsControl.ItemsPanel>
+									<ItemsPanelTemplate>
+										<StackPanel Orientation="Horizontal" Spacing="5"/>
+									</ItemsPanelTemplate>
+								</ItemsControl.ItemsPanel>
+								<ItemsControl.ItemTemplate>
+									<DataTemplate x:DataType="sys:String">
+										<Border Classes="keycap">
+											<TextBlock Text="{Binding}"/>
+										</Border>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+							<!--登録待ちキー表示-->
+							<Border Classes="keycap pending" IsVisible="{Binding IsWaitingForKey}" Margin="5 0 0 0">
+								<TextBlock Text="…"/>
+							</Border>
+							<!--キー未設定・登録中メッセージ-->
+							<TextBlock Text="{Binding RegisteredKeysMessage}" IsVisible="{Binding !HasRegisteredKeys}" VerticalAlignment="Center"/>
+							<!--キー登録ボタン-->
+							<Button Classes="accent" IsEnabled="{Binding SelectedPresetItem, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="10 0 0 0" Command="{Binding KeyRegisterCommand}" Click="OnKeyRegisterButtonClick">
+								<Button.Content>
+									<StackPanel Orientation="Horizontal">
+										<ui:FASymbolIcon Symbol="{Binding KeyRegisterButtonIcon}" FontSize="15"/>
+										<TextBlock Foreground="White" Text="{Binding KeyRegisterButtonText}" Margin="10 0 0 0"/>
+									</StackPanel>
+								</Button.Content>
+							</Button>
+						</StackPanel>
+					</ui:FASettingsExpander.Footer>
+
+				</ui:FASettingsExpander>
+
+				<ui:FASettingsExpander IsExpanded="True" Header="{x:Static lang:Resources.Settings_ShortcutKey_Action}">
+					<ui:FASettingsExpander.IconSource>
+						<ui:FASymbolIconSource Symbol="Open"/>
+					</ui:FASettingsExpander.IconSource>
+
+					<ui:FASettingsExpander.Footer>
+						<StackPanel Orientation="Horizontal">
+							<!--アクション選択リスト-->
+							<ComboBox IsEnabled="{Binding SelectedPresetItem, Converter={x:Static ObjectConverters.IsNotNull}}" MinWidth="200" SelectedIndex="{Binding SelectedActionIndex}" ItemsSource="{Binding HotKeyActionList}" SelectedItem="{Binding SelectedActionItem}">
+								<ComboBox.ItemTemplate>
+									<DataTemplate x:DataType="hotkey:HotKeyAction">
+										<StackPanel Orientation="Horizontal">
+											<ui:FASymbolIcon Symbol="{Binding Icon}" FontSize="20"/>
+											<TextBlock Text="{Binding Id, Converter={StaticResource hotKeyActionNameConverter}}" Margin="10 0 0 0"/>
+										</StackPanel>
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+						</StackPanel>
+					</ui:FASettingsExpander.Footer>
+
+					<!--検索エンジン選択リスト-->
+					<ui:FASettingsExpanderItem IsVisible="{Binding SearchEngineListIsVisible}" Content="{x:Static lang:Resources.Settings_ShortcutKey_Action_WebSearch_SearchEngine}">
+						<ui:FASettingsExpanderItem.Footer>
+							<ComboBox MinWidth="200" IsEnabled="{Binding SelectedPresetItem, Converter={x:Static ObjectConverters.IsNotNull}}" SelectedIndex="{Binding SearchEngineListSelectedIndex}" ItemsSource="{Binding SearchEngineList}" SelectedItem="{Binding SelectedSearchEngineItem}">
+								<ComboBox.ItemTemplate>
+									<DataTemplate x:DataType="searchengine:SearchEngineClass">
+										<StackPanel Orientation="Horizontal">
+											<!--<ui:FASymbolIcon Symbol="{Binding Icon}" FontSize="20"/>-->
+											<TextBlock Text="{Binding Name}" Margin="10 0 0 0"/>
+										</StackPanel>
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+						</ui:FASettingsExpanderItem.Footer>
+					</ui:FASettingsExpanderItem>
+
+				</ui:FASettingsExpander>
+
+			</ui:FASettingsExpander>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

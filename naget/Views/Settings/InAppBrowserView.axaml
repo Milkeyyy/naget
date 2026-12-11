@@ -1,0 +1,91 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:ui="using:FluentAvalonia.UI.Controls"
+			 xmlns:cv="clr-namespace:naget.Converter;assembly=naget"
+			 xmlns:vm="using:naget.ViewModels.Settings"
+			 xmlns:lang="clr-namespace:naget.Assets.Locales;assembly=naget"
+			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+			 x:Class="naget.Views.Settings.InAppBrowserView"
+			 x:DataType="vm:InAppBrowserViewModel"
+>
+	<Design.DataContext>
+		<vm:InAppBrowserViewModel/>
+	</Design.DataContext>
+
+	<ScrollViewer Padding="20" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+		<StackPanel>
+			<TextBlock Text="{x:Static lang:Resources.Settings_Tab_InAppBrowser}" Margin="0 0 0 20" FontSize="20" FontWeight="Bold"/>
+
+			<ui:FASettingsExpander IsExpanded="True" Header="{x:Static lang:Resources.Settings_InAppBrowser_StartPage}">
+				<ui:FASettingsExpander.IconSource>
+					<ui:FASymbolIconSource Symbol="Home"/>
+				</ui:FASettingsExpander.IconSource>
+				<ui:FASettingsExpander.Footer>
+					<StackPanel Orientation="Horizontal">
+						<!--スタートページURLテキストボックス-->
+						<TextBox Text="{Binding StartPageUrl}" HorizontalContentAlignment="Left" MinWidth="250"/>
+					</StackPanel>
+				</ui:FASettingsExpander.Footer>
+			</ui:FASettingsExpander>
+
+			<!--閲覧データの保存先 (WebView2 環境のみ表示)-->
+			<ui:FAInfoBar Title="{x:Static lang:Resources.Settings_System_Language_RequiredRestart}" Severity="Warning" IsOpen="{Binding DataFolderNoteTextIsVisible}" IsClosable="False" Margin="0 0 0 10">
+				<ui:FAInfoBar.ActionButton>
+					<!--アプリケーション再起動ボタン-->
+					<Button Classes="accent" HorizontalAlignment="Right" Command="{Binding RestartAppCommand}">
+						<Button.Content>
+							<StackPanel Orientation="Horizontal">
+								<TextBlock Foreground="WhiteSmoke" Text="{x:Static lang:Resources.Settings_System_Language_RestartApplication}"/>
+							</StackPanel>
+						</Button.Content>
+					</Button>
+				</ui:FAInfoBar.ActionButton>
+			</ui:FAInfoBar>
+
+			<ui:FASettingsExpander IsExpanded="True" Header="{x:Static lang:Resources.Settings_InAppBrowser_BrowseDataFolder}" IsVisible="{Binding IsDataFolderSettingVisible}">
+				<ui:FASettingsExpander.IconSource>
+					<ui:FASymbolIconSource Symbol="Save"/>
+				</ui:FASettingsExpander.IconSource>
+				<ui:FASettingsExpander.Footer>
+					<StackPanel Orientation="Horizontal">
+						<!--閲覧データ保存先パステキストボックス-->
+						<TextBox Text="{Binding DataFolderPath}" HorizontalContentAlignment="Left" MinWidth="250"/>
+						<!--フォルダー参照ボタン-->
+						<Button Margin="10 0 0 0" Command="{Binding BrowseDataFolderCommand}">
+							<Button.Content>
+								<StackPanel Orientation="Horizontal">
+									<TextBlock Text="{x:Static lang:Resources.Settings_InAppBrowser_BrowseDataFolder_Browse}"/>
+								</StackPanel>
+							</Button.Content>
+						</Button>
+						<!--既定に戻すボタン-->
+						<Button Margin="10 0 0 0" Command="{Binding ResetDataFolderCommand}">
+							<Button.Content>
+								<StackPanel Orientation="Horizontal">
+									<TextBlock Text="{x:Static lang:Resources.Settings_InAppBrowser_BrowseDataFolder_Reset}"/>
+								</StackPanel>
+							</Button.Content>
+						</Button>
+					</StackPanel>
+				</ui:FASettingsExpander.Footer>
+			</ui:FASettingsExpander>
+
+			<ui:FASettingsExpander IsExpanded="True">
+				<ui:FASettingsExpander.IconSource>
+					<ui:FASymbolIconSource Symbol="Open"/>
+				</ui:FASettingsExpander.IconSource>
+				<ui:FASettingsExpander.Header>
+					<StackPanel>
+						<TextBlock Text="{x:Static lang:Resources.Settings_InAppBrowser_CloseTabAfterOpenInDefaultBrowser}" VerticalAlignment="Center"/>
+						<TextBlock Text="{x:Static lang:Resources.Settings_InAppBrowser_CloseTabAfterOpenInDefaultBrowser_Description}" FontSize="12" Opacity="0.7" TextWrapping="Wrap"/>
+					</StackPanel>
+				</ui:FASettingsExpander.Header>
+				<ui:FASettingsExpander.Footer>
+					<ToggleSwitch IsChecked="{Binding CloseTabAfterOpenInDefaultBrowser, Mode=TwoWay}" OnContent="{x:Static lang:Resources.Common_On}" OffContent="{x:Static lang:Resources.Common_Off}"/>
+				</ui:FASettingsExpander.Footer>
+			</ui:FASettingsExpander>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

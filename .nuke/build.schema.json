@@ -24,11 +24,11 @@
     "ExecutableTarget": {
       "type": "string",
       "enum": [
-        "BuildInstaller",
-        "BundleApp",
         "Clean",
         "Compile",
-        "Restore"
+        "LoadAndSaveBuildInfoJson",
+        "Restore",
+        "UpdateLibraryList"
       ]
     },
     "Verbosity": {

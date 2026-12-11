@@ -1,0 +1,353 @@
+name: Build Release
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+  release:
+    types: [ published ]
+
+concurrency:
+  group: build-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_CHANNEL: release
+
+jobs:
+
+  check:
+    name: Build Check
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+
+    - name: Install .NET Core
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: |
+          10.0.x
+          11.0.x
+
+    - name: Build
+      run: dotnet build naget/naget.csproj -c Release
+
+  prepare:
+    name: Prepare Release
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    outputs:
+      version: ${{ steps.load.outputs.version }}
+      skip: ${{ steps.load.outputs.skip }}
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+
+    - name: Load Version
+      id: load
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        VERSION=$(jq -r .version naget/build.json)
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        STATE=$(gh api "repos/${{ github.repository }}/releases/tags/v$VERSION" --jq '.draft' 2>/dev/null || echo missing)
+        if [ "$STATE" = "false" ]; then
+          echo "skip=true" >> "$GITHUB_OUTPUT"
+          echo "::notice::v$VERSION is already published. Bump naget/build.json to release again."
+        else
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+        fi
+
+  build:
+    name: Build
+    needs: prepare
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.prepare.outputs.skip != 'true'
+    strategy:
+      matrix:
+        os: [ 'win' ]
+        arch: [ 'x64', 'arm64' ]
+        runner: [ 'windows-latest' ]
+        include:
+          - os: osx
+            arch: arm64
+            runner: macos-latest
+
+    runs-on: ${{ matrix.runner }}
+
+    permissions:
+      contents: read
+
+    env:
+      rid: ${{ matrix.os }}-${{ matrix.arch }}
+      OUTPUT_DIR: ./_Pack
+      VELOPACK_CHANNEL: ${{ matrix.os }}-${{ matrix.arch }}-release
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+
+    - name: Install .NET Core
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: |
+          10.0.x
+          11.0.x
+
+    - name: Create Directory
+      shell: pwsh
+      run: New-Item -ItemType Directory -ErrorAction SilentlyContinue ${{ env.OUTPUT_DIR }}/${{ env.rid }}
+
+    # ビルド (Windows)
+    - if: ${{ startsWith(env.rid, 'win') }}
+      name: Build
+      run: ./build.cmd --runtime ${{ env.rid }} --releasechannel ${{ env.RELEASE_CHANNEL }}
+
+    # ビルド (macOS)
+    - if: ${{ startsWith(env.rid, 'osx') }}
+      name: Build
+      run: ./build.sh --runtime ${{ env.rid }} --releasechannel ${{ env.RELEASE_CHANNEL }}
+
+    - name: Install vpk
+      run: dotnet tool install -g vpk --version 1.2.161
+
+    - name: Add dotnet tools to PATH
+      run: echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+
+    - name: Create Releases Directory
+      shell: pwsh
+      run: New-Item -ItemType Directory -ErrorAction SilentlyContinue "${{ env.OUTPUT_DIR }}/${{ env.rid }}/Releases"
+
+    # 署名証明書 (自己署名) の取り込み
+    - if: ${{ startsWith(env.rid, 'osx') }}
+      name: Import Signing Certificate
+      env:
+        MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+        MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+      run: |
+        if [ -z "${MACOS_CERT_P12}" ]; then
+          echo "MACOS_CERT_P12 is not set; the app will be unsigned."
+          exit 0
+        fi
+        KEYCHAIN_PATH="${RUNNER_TEMP}/naget-signing.keychain-db"
+        echo -n "${MACOS_CERT_P12}" | base64 --decode > "${RUNNER_TEMP}/cert.p12"
+        security create-keychain -p naget "${KEYCHAIN_PATH}"
+        security set-keychain-settings -lut 21600 "${KEYCHAIN_PATH}"
+        security unlock-keychain -p naget "${KEYCHAIN_PATH}"
+        security import "${RUNNER_TEMP}/cert.p12" -k "${KEYCHAIN_PATH}" -P "${MACOS_CERT_PASSWORD}" -T /usr/bin/codesign
+        security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k naget "${KEYCHAIN_PATH}"
+        security list-keychains -d user -s "${KEYCHAIN_PATH}" $(security list-keychains -d user | tr -d '"')
+        security find-certificate -c "naget Self Signed" -p "${KEYCHAIN_PATH}" > "${RUNNER_TEMP}/cert.pem"
+        sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain "${RUNNER_TEMP}/cert.pem"
+        # vpk が固定で付ける --timestamp を外す (自己署名では Apple の TSA を待って止まることがある)
+        mkdir -p "${RUNNER_TEMP}/naget-signing/bin"
+        cat > "${RUNNER_TEMP}/naget-signing/bin/codesign" <<'EOF'
+        #!/bin/bash
+        args=()
+        for arg in "$@"; do
+            if [ "${arg}" != "--timestamp" ]; then
+                args+=("${arg}")
+            fi
+        done
+        exec /usr/bin/codesign "${args[@]}"
+        EOF
+        chmod +x "${RUNNER_TEMP}/naget-signing/bin/codesign"
+        echo "${RUNNER_TEMP}/naget-signing/bin" >> "${GITHUB_PATH}"
+        echo "VPK_SIGN_APP_IDENTITY=naget Self Signed" >> "${GITHUB_ENV}"
+        echo "VPK_KEYCHAIN=${KEYCHAIN_PATH}" >> "${GITHUB_ENV}"
+
+    - name: Download Previous Release
+      working-directory: ${{ env.OUTPUT_DIR }}/${{ env.rid }}
+      continue-on-error: true
+      run: vpk download github --repoUrl https://github.com/Milkeyyy/naget --channel ${{ env.VELOPACK_CHANNEL }} --token ${{ secrets.GITHUB_TOKEN }} --pre -o ./Releases
+
+    # パック (Windows)
+    - if: ${{ startsWith(env.rid, 'win') }}
+      name: Pack
+      working-directory: ${{ env.OUTPUT_DIR }}/${{ env.rid }}
+      run: vpk pack -u naget -v ${{ needs.prepare.outputs.version }} -p ./Build -o ./Releases -e naget.exe --channel ${{ env.VELOPACK_CHANNEL }} --packAuthors Milkeyyy -i ../../Logo/naget.ico --noPortable
+
+    # パック (macOS)
+    - if: ${{ startsWith(env.rid, 'osx') }}
+      name: Pack
+      working-directory: ${{ env.OUTPUT_DIR }}/${{ env.rid }}
+      run: bash ../../scripts/pack-macos.sh --version ${{ needs.prepare.outputs.version }} --channel ${{ env.VELOPACK_CHANNEL }}
+
+    - name: Upload Artifacts
+      uses: actions/upload-artifact@v6
+      with:
+        name: build-${{ env.rid }}
+        path: ${{ env.OUTPUT_DIR }}/${{ env.rid }}/Releases/*
+
+  store:
+    name: Build Store Package
+    needs: prepare
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.prepare.outputs.skip != 'true'
+    runs-on: windows-latest
+
+    permissions:
+      contents: read
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+
+    - name: Install .NET Core
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: |
+          10.0.x
+          11.0.x
+
+    - name: Build MSIX Package
+      shell: pwsh
+      run: ./scripts/pack-msix.ps1
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v6
+      with:
+        name: store-msixupload
+        path: naget.Package/AppPackages/**/*.msixupload
+        if-no-files-found: error
+
+  create-release:
+    name: Create Release Draft
+    needs: [ prepare, build, store ]
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.prepare.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+    - name: Download Build Artifacts
+      uses: actions/download-artifact@v8
+      with:
+        pattern: build-*
+        path: ./
+        merge-multiple: true
+
+    - name: Download Store Artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: store-msixupload
+        path: ./
+
+    - name: File List
+      run: ls -la ./
+
+    - name: Create Draft Release
+      uses: ncipollo/release-action@v1
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        tag: v${{ needs.prepare.outputs.version }}
+        name: v${{ needs.prepare.outputs.version }}
+        commit: ${{ github.sha }}
+        artifacts: "./*"
+        removeArtifacts: true
+        prerelease: false
+        draft: true
+        allowUpdates: true
+
+    - name: Delete Build Artifacts
+      uses: GeekyEggo/delete-artifact@v6
+      with:
+        name: build-*
+
+    - name: Delete Store Artifact
+      uses: GeekyEggo/delete-artifact@v6
+      with:
+        name: store-msixupload
+
+  update-redirects:
+    name: Update Release Redirects
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && !contains(github.event.release.tag_name, '-')
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout Update Branch
+      uses: actions/checkout@v6
+      with:
+        ref: update
+        path: update
+        token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Update Redirects
+      shell: bash
+      working-directory: update
+      env:
+        TAG: ${{ github.event.release.tag_name }}
+      run: |
+        LATEST="/release/latest https://github.com/Milkeyyy/naget/releases/tag/${TAG} 307"
+        ASSETS="/release/* https://github.com/Milkeyyy/naget/releases/download/${TAG}/:splat 307"
+        awk -v latest="$LATEST" -v assets="$ASSETS" '
+          /^\/release\/latest / { print latest; latestFound=1; next }
+          /^\/release\/\*/ {
+            if (!latestFound) { print latest; latestFound=1 }
+            print assets; assetsFound=1; next
+          }
+          { print }
+          END {
+            if (!latestFound) print latest
+            if (!assetsFound) print assets
+          }
+        ' _redirects > _redirects.new
+        mv _redirects.new _redirects
+        if git diff --quiet -- _redirects; then
+          echo "No redirect change"
+          exit 0
+        fi
+        git config user.name "github-actions[bot]"
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        git add _redirects
+        git commit -m "release の更新先を ${TAG} に変更"
+        git push origin HEAD:update
+
+  store-draft:
+    name: Create Store Submission Draft
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && !contains(github.event.release.tag_name, '-') && vars.STORE_SUBMISSION_ENABLED == 'true'
+    runs-on: windows-latest
+
+    permissions:
+      contents: read
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+      with:
+        ref: ${{ github.event.release.tag_name }}
+
+    - name: Download Store Package
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        New-Item -ItemType Directory -Force ./store | Out-Null
+        gh release download "${{ github.event.release.tag_name }}" --pattern "*.msixupload" --dir ./store
+
+    - name: Create Store Submission Draft
+      shell: pwsh
+      env:
+        STORE_TENANT_ID: ${{ secrets.STORE_TENANT_ID }}
+        STORE_CLIENT_ID: ${{ secrets.STORE_CLIENT_ID }}
+        STORE_CLIENT_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
+        STORE_APPLICATION_ID: ${{ vars.STORE_APPLICATION_ID }}
+      run: |
+        $package = Get-ChildItem ./store/*.msixupload | Select-Object -First 1
+        if ($null -eq $package) { throw ".msixupload が見つかりません" }
+        ./scripts/store-submission.ps1 -PackagePath $package.FullName
